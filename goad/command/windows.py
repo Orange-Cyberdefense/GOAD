@@ -33,7 +33,10 @@ class WindowsCommand(Command):
         pass
 
     def check_vmware(self):
-        return self.file_exist("c:\\Program Files (x86)\\VMware\\VMware Workstation\\vmrun.exe")
+        return (
+            self.file_exist("c:\\Program Files (x86)\\VMware\\VMware Workstation\\vmrun.exe")
+            or self.file_exist("c:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe")
+        )
 
     def check_vmware_utility(self):
         return self.file_exist("c:\\Program Files\\VagrantVMwareUtility\\vagrant-vmware-utility.exe")
