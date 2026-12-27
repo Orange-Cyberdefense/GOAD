@@ -1,0 +1,684 @@
+{
+  "domains": [
+    {
+      "old": "north.sevenkingdoms.local",
+      "new": "emea.apextask.net"
+    },
+    {
+      "old": "sevenkingdoms.local",
+      "new": "apextask.net"
+    },
+    {
+      "old": "essos.local",
+      "new": "apexjobs.net"
+    },
+    {
+      "old": "sevenkingdoms",
+      "new": "apextask"
+    },
+    {
+      "old": "north",
+      "new": "emea"
+    },
+    {
+      "old": "essos",
+      "new": "apexjobs"
+    }
+  ],
+  "netbios": [
+    {
+      "old": "SEVENKINGDOMS",
+      "new": "APEXTASK"
+    },
+    {
+      "old": "NORTH",
+      "new": "EMEA"
+    },
+    {
+      "old": "ESSOS",
+      "new": "APEXJOBS"
+    }
+  ],
+  "hosts": [
+    {
+      "old": "kingslanding",
+      "new": "apextask-dc1"
+    },
+    {
+      "old": "winterfell",
+      "new": "emea-dc1"
+    },
+    {
+      "old": "castelblack",
+      "new": "emea-sql1"
+    },
+    {
+      "old": "meereen",
+      "new": "apexjobs-dc1"
+    },
+    {
+      "old": "braavos",
+      "new": "apexjobs-ca1"
+    },
+    {
+      "old": "casterlyrock",
+      "new": "apextask-ws1"
+    },
+    {
+      "old": "dragonstone",
+      "new": "apextask-lx1"
+    },
+    {
+      "old": "the-eyrie",
+      "new": "apextask-exch1"
+    }
+  ],
+  "users": [
+    {
+      "old": "tywin.lannister",
+      "new": "william.hayes",
+      "old_given": "Tywin",
+      "old_surname": "Lannister",
+      "new_given": "William",
+      "new_surname": "Hayes"
+    },
+    {
+      "old": "jaime.lannister",
+      "new": "james.foster",
+      "old_given": "Jaime",
+      "old_surname": "Lannister",
+      "new_given": "James",
+      "new_surname": "Foster"
+    },
+    {
+      "old": "cersei.lannister",
+      "new": "claire.dawson",
+      "old_given": "Cersei",
+      "old_surname": "Lannister",
+      "new_given": "Claire",
+      "new_surname": "Dawson"
+    },
+    {
+      "old": "tyron.lannister",
+      "new": "thomas.grant",
+      "old_given": "Tyron",
+      "old_surname": "Lannister",
+      "new_given": "Thomas",
+      "new_surname": "Grant"
+    },
+    {
+      "old": "robert.baratheon",
+      "new": "robert.mitchell",
+      "old_given": "Robert",
+      "old_surname": "Baratheon",
+      "new_given": "Robert",
+      "new_surname": "Mitchell"
+    },
+    {
+      "old": "joffrey.baratheon",
+      "new": "jack.sullivan",
+      "old_given": "Joffrey",
+      "old_surname": "Baratheon",
+      "new_given": "Jack",
+      "new_surname": "Sullivan"
+    },
+    {
+      "old": "renly.baratheon",
+      "new": "ryan.cooper",
+      "old_given": "Renly",
+      "old_surname": "Baratheon",
+      "new_given": "Ryan",
+      "new_surname": "Cooper"
+    },
+    {
+      "old": "stannis.baratheon",
+      "new": "steven.harper",
+      "old_given": "Stannis",
+      "old_surname": "Baratheon",
+      "new_given": "Steven",
+      "new_surname": "Harper"
+    },
+    {
+      "old": "petyer.baelish",
+      "new": "peter.bennett",
+      "old_given": "Petyer",
+      "old_surname": "Baelish",
+      "new_given": "Peter",
+      "new_surname": "Bennett"
+    },
+    {
+      "old": "lord.varys",
+      "new": "victor.reed",
+      "old_given": "Lord",
+      "old_surname": "Varys",
+      "new_given": "Victor",
+      "new_surname": "Reed"
+    },
+    {
+      "old": "maester.pycelle",
+      "new": "paul.sanders",
+      "old_given": "Maester",
+      "old_surname": "Pycelle",
+      "new_given": "Paul",
+      "new_surname": "Sanders"
+    },
+    {
+      "old": "arya.stark",
+      "new": "emma.keller",
+      "old_given": "Arya",
+      "old_surname": "Stark",
+      "new_given": "Emma",
+      "new_surname": "Keller"
+    },
+    {
+      "old": "eddard.stark",
+      "new": "hans.schneider",
+      "old_given": "Eddard",
+      "old_surname": "Stark",
+      "new_given": "Hans",
+      "new_surname": "Schneider"
+    },
+    {
+      "old": "catelyn.stark",
+      "new": "greta.fischer",
+      "old_given": "Catelyn",
+      "old_surname": "Stark",
+      "new_given": "Greta",
+      "new_surname": "Fischer"
+    },
+    {
+      "old": "robb.stark",
+      "new": "lukas.weber",
+      "old_given": "Robb",
+      "old_surname": "Stark",
+      "new_given": "Lukas",
+      "new_surname": "Weber"
+    },
+    {
+      "old": "sansa.stark",
+      "new": "sophie.wagner",
+      "old_given": "Sansa",
+      "old_surname": "Stark",
+      "new_given": "Sophie",
+      "new_surname": "Wagner"
+    },
+    {
+      "old": "brandon.stark",
+      "new": "felix.becker",
+      "old_given": "Brandon",
+      "old_surname": "Stark",
+      "new_given": "Felix",
+      "new_surname": "Becker"
+    },
+    {
+      "old": "rickon.stark",
+      "new": "jonas.hoffmann",
+      "old_given": "Rickon",
+      "old_surname": "Stark",
+      "new_given": "Jonas",
+      "new_surname": "Hoffmann"
+    },
+    {
+      "old": "hodor",
+      "new": "hugo.meyer",
+      "old_given": "hodor",
+      "old_surname": "hodor",
+      "new_given": "Hugo",
+      "new_surname": "Meyer"
+    },
+    {
+      "old": "jon.snow",
+      "new": "marco.rossi",
+      "old_given": "Jon",
+      "old_surname": "Snow",
+      "new_given": "Marco",
+      "new_surname": "Rossi"
+    },
+    {
+      "old": "samwell.tarly",
+      "new": "samuel.bauer",
+      "old_given": "Samwell",
+      "old_surname": "Tarly",
+      "new_given": "Samuel",
+      "new_surname": "Bauer"
+    },
+    {
+      "old": "jeor.mormont",
+      "new": "jens.richter",
+      "old_given": "Jeor",
+      "old_surname": "Mormont",
+      "new_given": "Jens",
+      "new_surname": "Richter"
+    },
+    {
+      "old": "daenerys.targaryen",
+      "new": "diana.moreau",
+      "old_given": "daenerys",
+      "old_surname": "targaryen",
+      "new_given": "Diana",
+      "new_surname": "Moreau"
+    },
+    {
+      "old": "viserys.targaryen",
+      "new": "victor.laurent",
+      "old_given": "viserys",
+      "old_surname": "targaryen",
+      "new_given": "Victor",
+      "new_surname": "Laurent"
+    },
+    {
+      "old": "khal.drogo",
+      "new": "klaus.brandt",
+      "old_given": "khal",
+      "old_surname": "drogo",
+      "new_given": "Klaus",
+      "new_surname": "Brandt"
+    },
+    {
+      "old": "jorah.mormont",
+      "new": "joris.vandenberg",
+      "old_given": "jorah",
+      "old_surname": "mormont",
+      "new_given": "Joris",
+      "new_surname": "Vandenberg"
+    },
+    {
+      "old": "missandei",
+      "new": "mia.andersson",
+      "old_given": "missandei",
+      "old_surname": "-",
+      "new_given": "Mia",
+      "new_surname": "Andersson"
+    },
+    {
+      "old": "drogon",
+      "new": "dragan.novak",
+      "old_given": "drogon",
+      "old_surname": "-",
+      "new_given": "Dragan",
+      "new_surname": "Novak"
+    },
+    {
+      "old": "lysa.arryn",
+      "new": "laura.bishop",
+      "old_given": "Lysa",
+      "old_surname": "Arryn",
+      "new_given": "Laura",
+      "new_surname": "Bishop"
+    },
+    {
+      "old": "robin.arryn",
+      "new": "roman.vogel",
+      "old_given": "Robin",
+      "old_surname": "Arryn",
+      "new_given": "Roman",
+      "new_surname": "Vogel"
+    }
+  ],
+  "groups": [
+    {
+      "old": "Lannister",
+      "new": "Finance"
+    },
+    {
+      "old": "Baratheon",
+      "new": "Operations"
+    },
+    {
+      "old": "Small Council",
+      "new": "Executive Committee"
+    },
+    {
+      "old": "small_council",
+      "new": "executive_committee"
+    },
+    {
+      "old": "smallcouncil",
+      "new": "executivecommittee"
+    },
+    {
+      "old": "DragonStone",
+      "new": "Remote Access"
+    },
+    {
+      "old": "KingsGuard",
+      "new": "Security Operations"
+    },
+    {
+      "old": "kingsguard",
+      "new": "securityops"
+    },
+    {
+      "old": "DragonRider",
+      "new": "Platform Admins"
+    },
+    {
+      "old": "AcrossTheNarrowSea",
+      "new": "Partner Access"
+    },
+    {
+      "old": "Stark",
+      "new": "Engineering"
+    },
+    {
+      "old": "Night Watch",
+      "new": "Field Operations"
+    },
+    {
+      "old": "Mormont",
+      "new": "Site Reliability"
+    },
+    {
+      "old": "AcrossTheSea",
+      "new": "Corporate Access"
+    },
+    {
+      "old": "greatmaster",
+      "new": "Executive Leadership"
+    },
+    {
+      "old": "Targaryen",
+      "new": "Consulting"
+    },
+    {
+      "old": "Dothraki",
+      "new": "Field Contractors"
+    },
+    {
+      "old": "Dragons",
+      "new": "Platform Services"
+    },
+    {
+      "old": "QueenProtector",
+      "new": "Executive Protection"
+    },
+    {
+      "old": "DragonsFriends",
+      "new": "Resource Share Users"
+    },
+    {
+      "old": "Spys",
+      "new": "Auditors"
+    },
+    {
+      "old": "Arryn",
+      "new": "Vendor Management"
+    }
+  ],
+  "ous": [
+    {
+      "old": "Vale",
+      "new": "Headquarters"
+    },
+    {
+      "old": "IronIslands",
+      "new": "Logistics"
+    },
+    {
+      "old": "Riverlands",
+      "new": "Sales"
+    },
+    {
+      "old": "Crownlands",
+      "new": "Corporate"
+    },
+    {
+      "old": "Stormlands",
+      "new": "Facilities"
+    },
+    {
+      "old": "Westerlands",
+      "new": "Treasury"
+    },
+    {
+      "old": "Reach",
+      "new": "Marketing"
+    },
+    {
+      "old": "Dorne",
+      "new": "Legal"
+    }
+  ],
+  "cities": [
+    {
+      "old": "Winterfell",
+      "new": "London"
+    },
+    {
+      "old": "King's Landing",
+      "new": "Paris"
+    },
+    {
+      "old": "Casterly Rock",
+      "new": "Berlin"
+    },
+    {
+      "old": "Castel Black",
+      "new": "Madrid"
+    },
+    {
+      "old": "The Eyries",
+      "new": "Vienna"
+    }
+  ],
+  "service_accounts": [
+    {
+      "old": "sql_svc",
+      "decision": "keep",
+      "note": "generic name, both domains"
+    },
+    {
+      "old": "gmsaDragon",
+      "new": "gmsaPlatform",
+      "decision": "rename"
+    },
+    {
+      "old": "goadmin",
+      "new": "labadmin",
+      "decision": "rename",
+      "note": "GOAD-branded Azure/AWS admin account"
+    }
+  ],
+  "passwords": [],
+  "other": [
+    {
+      "old": "tywin",
+      "new": "william"
+    },
+    {
+      "old": "jaime",
+      "new": "james"
+    },
+    {
+      "old": "cersei",
+      "new": "claire"
+    },
+    {
+      "old": "tyron",
+      "new": "thomas"
+    },
+    {
+      "old": "joffrey",
+      "new": "jack"
+    },
+    {
+      "old": "renly",
+      "new": "ryan"
+    },
+    {
+      "old": "stannis",
+      "new": "steven"
+    },
+    {
+      "old": "petyer",
+      "new": "peter"
+    },
+    {
+      "old": "arya",
+      "new": "emma"
+    },
+    {
+      "old": "eddard",
+      "new": "hans"
+    },
+    {
+      "old": "catelyn",
+      "new": "greta"
+    },
+    {
+      "old": "robb",
+      "new": "lukas"
+    },
+    {
+      "old": "sansa",
+      "new": "sophie"
+    },
+    {
+      "old": "brandon",
+      "new": "felix"
+    },
+    {
+      "old": "rickon",
+      "new": "jonas"
+    },
+    {
+      "old": "jon",
+      "new": "marco"
+    },
+    {
+      "old": "samwell",
+      "new": "samuel"
+    },
+    {
+      "old": "jeor",
+      "new": "jens"
+    },
+    {
+      "old": "daenerys",
+      "new": "diana"
+    },
+    {
+      "old": "viserys",
+      "new": "victor"
+    },
+    {
+      "old": "khal",
+      "new": "klaus"
+    },
+    {
+      "old": "jorah",
+      "new": "joris"
+    },
+    {
+      "old": "lysa",
+      "new": "laura"
+    },
+    {
+      "old": "snow",
+      "new": "rossi"
+    },
+    {
+      "old": "tarly",
+      "new": "bauer"
+    },
+    {
+      "old": "baelish",
+      "new": "bennett"
+    },
+    {
+      "old": "varys",
+      "new": "reed"
+    },
+    {
+      "old": "pycelle",
+      "new": "sanders"
+    },
+    {
+      "old": "drogo",
+      "new": "brandt"
+    },
+    {
+      "old": "stanis",
+      "new": "steve"
+    },
+    {
+      "old": "jaimie",
+      "new": "jamie"
+    },
+    {
+      "old": "acrrosdom",
+      "new": "partneracc"
+    },
+    {
+      "old": "thewall",
+      "new": "corpdocs"
+    },
+    {
+      "old": "thewallserver",
+      "new": "corpdocs-srv"
+    },
+    {
+      "old": "eyrie",
+      "new": "intranet"
+    },
+    {
+      "old": "arya.txt",
+      "new": "welcome_note.txt"
+    },
+    {
+      "old": "StarkWallpaper",
+      "new": "EngineeringWallpaper"
+    },
+    {
+      "old": "domain_name=GOAD",
+      "new": "domain_name=APEXTASK"
+    },
+    {
+      "old": "GOAD-DC01",
+      "new": "APEXTASK-DC01"
+    },
+    {
+      "old": "GOAD-DC02",
+      "new": "APEXTASK-DC02"
+    },
+    {
+      "old": "GOAD-DC03",
+      "new": "APEXTASK-DC03"
+    },
+    {
+      "old": "GOAD-SRV01",
+      "new": "APEXTASK-SRV01"
+    },
+    {
+      "old": "GOAD-SRV02",
+      "new": "APEXTASK-SRV02"
+    },
+    {
+      "old": "GOAD-SRV03",
+      "new": "APEXTASK-SRV03"
+    },
+    {
+      "old": "GOAD-WS01",
+      "new": "APEXTASK-WS01"
+    },
+    {
+      "old": "Bravos",
+      "new": "apexjobs-cal",
+      "note": "intentionally non-resolving misspelling of the new host name"
+    },
+    {
+      "old": "Meren",
+      "new": "apexjob-dc1",
+      "note": "intentionally non-resolving misspelling of the new host name"
+    },
+    {
+      "old": "bravoos",
+      "new": "apexjobs-ca",
+      "note": "intentionally non-resolving misspelling of the new host name"
+    }
+  ],
+  "allow_leftovers": [
+    "ansible/roles/linux/glpi",
+    "ansible/glpi.yml"
+  ]
+}
