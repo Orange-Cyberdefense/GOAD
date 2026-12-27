@@ -176,7 +176,9 @@ class _Checker:
                     self.err(f"{w}: hostname {hn!r} also used by hosts.{seen[hn.lower()]}")
                 seen[hn.lower()] = key
             dom = h.get("domain")
-            if dom not in self.domains:
+            if h.get("workgroup") and dom is None:
+                pass  # standalone workgroup host (extension ws-standalone): no domain by design
+            elif dom not in self.domains:
                 self.err(f"{w}: domain {dom!r} not in domains")
                 dom = None
             if isinstance(h.get("path"), str):
@@ -379,6 +381,8 @@ def _check_machines(ext_name: str, meta, labx, hosts: dict) -> list[str]:
             continue
         h = hosts.get(key) or {}
         want = f"{h.get('hostname', '')}.{h.get('domain', '')}"
+        if h.get("workgroup") and h.get("domain") is None:
+            want = f"{h.get('hostname', '')}, workgroup"
         if fqdn is not None and fqdn.lower() != want.lower():
             errs.append(f"{w}: says {fqdn!r} but the config gives {want!r}")
     return errs

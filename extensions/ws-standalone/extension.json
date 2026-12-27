@@ -1,0 +1,11 @@
+{
+    "name": "ws-standalone",
+    "description": "Add a standalone Windows 10 endpoint (workgroup, not domain-joined) to the APEXTASK lab",
+    "machines": [
+        "byod1 (apextask-byod1, workgroup)"
+    ],
+    "compatibility": [
+        "APEXTASK"
+    ],
+    "impact": "byod1 is not joined to any domain and receives no domain GPO; it only uses the lab DNS (apextask-dc1) and local accounts. aws is not supported (no Windows 10 AMI available)."
+}

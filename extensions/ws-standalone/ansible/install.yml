@@ -1,0 +1,68 @@
+---
+# read global configuration file and set up adapters
+- import_playbook: "../../../ansible/data.yml"
+  vars:
+    data_path: "../ad/{{domain_name}}/data/"
+  tags: 'data'
+
+# read local configuration file
+- name: "Read local config file"
+  hosts: extensions
+  connection: local
+  vars_files:
+    - "../data/config.json"
+  tasks:
+    - name: merge lab variable with local config
+      set_fact:
+        lab: "{{ lab|combine(lab_extension, recursive=True) }}"
+
+- name: "Set execution policy unrestricted (in case of re-run)"
+  hosts: byod1
+  tasks:
+    - name: "Change execution policy before running"
+      win_shell: |
+        Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Force
+
+# Standalone endpoint: workgroup only, no domain membership, no domain roles.
+- name: "Prepare standalone endpoint"
+  hosts: byod1
+  vars:
+    hostname: "{{lab.hosts[dict_key].hostname}}"
+    local_admin_password: "{{lab.hosts[dict_key].local_admin_password}}"
+    local_users: "{{lab.hosts[dict_key].local_users}}"
+    lab_dns_ip: "{{hostvars[lab.hosts[dict_key].dns_server].ansible_host}}"
+  roles:
+    - { role: 'common', tags: 'common', http_proxy: "{{enable_http_proxy}}" }
+    - { role: 'settings/keyboard', tags: 'keyboard', layouts: "{{keyboard_layouts}}" }
+    - { role: 'settings/admin_password', tags: 'admin_password' }
+    - { role: 'settings/hostname', tags: 'hostname' }
+  tasks:
+    # static DNS toward apextask-dc1 (needed for DHCP providers, harmless on azure)
+    - name: "Point DNS to the lab DNS server"
+      ansible.windows.win_dns_client:
+        adapter_names: "*"
+        dns_servers:
+          - "{{lab_dns_ip}}"
+      tags: 'dns'
+
+    - name: "Create local accounts"
+      ansible.windows.win_user:
+        name: "{{item.key}}"
+        password: "{{item.value.password}}"
+        password_never_expires: yes
+        state: present
+      loop: "{{ local_users | dict2items }}"
+      loop_control:
+        label: "{{item.key}}"
+      tags: 'local_users'
+
+    - name: "Set local group membership"
+      ansible.windows.win_group_membership:
+        name: "{{item.1}}"
+        members:
+          - "{{item.0.key}}"
+        state: present
+      loop: "{{ local_users | dict2items | subelements('value.groups') }}"
+      loop_control:
+        label: "{{item.0.key}} -> {{item.1}}"
+      tags: 'local_users'

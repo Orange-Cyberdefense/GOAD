@@ -1,0 +1,9 @@
+[default]
+{% if provider_name == 'aws' or provider_name == 'azure' %}
+byod1 ansible_host={{ip_range}}.33 dns_domain=dc01 dict_key=byod1 ansible_user=ansible ansible_password=fxshnFJ4h3sAa2
+{% else %}
+byod1 ansible_host={{ip_range}}.33 dns_domain=dc01 dict_key=byod1
+{% endif %}
+
+[extensions]
+byod1

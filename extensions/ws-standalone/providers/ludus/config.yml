@@ -1,0 +1,9 @@
+  - vm_name: "{{ range_id }}-APEXTASK-BYOD1"
+    hostname: "{{ range_id }}-BYOD1"
+    template: win10-22h2-x64-enterprise-template
+    vlan: 10
+    ip_last_octet: 33
+    ram_gb: 4
+    cpus: 2
+    windows:
+      sysprep: true

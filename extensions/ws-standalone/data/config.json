@@ -1,0 +1,23 @@
+{
+  "lab_extension" : {
+      "hosts" : {
+          "byod1" : {
+              "hostname" : "apextask-byod1",
+              "type" : "workstation",
+              "workgroup" : "WORKGROUP",
+              "local_admin_password": "fxshnFJ4h3sAa2",
+              "dns_server" : "dc01",
+              "local_users" : {
+                  "localadmin" : {
+                      "password" : "ZfumbTJO8cvLFg",
+                      "groups" : ["Administrators"]
+                  },
+                  "kevin.walsh" : {
+                      "password" : "86vwlMdtjCs7qV",
+                      "groups" : ["Users"]
+                  }
+              }
+          }
+      }
+  }
+}
