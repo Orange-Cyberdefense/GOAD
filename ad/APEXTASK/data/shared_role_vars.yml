@@ -5,8 +5,10 @@
 
 # ansible/roles/settings/gpo_remove (GOAD: StarkWallpaper / OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local)
 gpo_wallpaper_name: "EngineeringWallpaper"
-# The map has no entries for the OU names "North"/"kingdoms"; only the domain is mapped, so the domain root is used.
-gpo_remove_ou_dn: "DC=emea,DC=apextask,DC=net"
+# GOAD's original OU (OU=North,OU=kingdoms,...) does not exist in the lab, so the role links nothing.
+# Keep that no-op behaviour: use a deliberately non-existent OU, NOT the domain root (which would link
+# a registry-deleting GPO to the whole emea domain).
+gpo_remove_ou_dn: "OU=Unused,OU=Archive,DC=emea,DC=apextask,DC=net"
 
 # ansible/roles/linux/proxy_server (GOAD: proxy.sevenkingdoms.local)
 proxy_fqdn: "proxy.apextask.net"
