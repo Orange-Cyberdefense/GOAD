@@ -474,9 +474,8 @@
     },
     {
       "old": "goadmin",
-      "new": "labadmin",
-      "decision": "rename",
-      "note": "GOAD-branded Azure/AWS admin account"
+      "decision": "keep",
+      "note": "VM admin username is created by shared provider templates; renaming would break ansible login"
     }
   ],
   "passwords": [],
