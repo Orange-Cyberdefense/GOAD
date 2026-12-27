@@ -1,0 +1,471 @@
+APEXTASK rename inventory (Task 2 step 1) - READ-ONLY raw inventory of Game of Thrones themed tokens
+Generated against branch worktree-apextask-lab. Nothing was modified; ad/GOAD and extensions/* untouched.
+
+FORMAT: token -> N occ / M lines [forms=<literal spellings found, with counts>] :: file [distinct matching lines in that file]; ...
+  occ = match occurrences, lines = distinct matching lines. Token keys are normalised (lowercase, spaces/punct removed), e.g. "smallcouncil" = Small Council.
+  Scope scanned: 456 files in ad/GOAD (all), extensions/{ws01,exchange,lx01,elk,wazuh,guacamole}, ansible/ (whole tree).
+  Method: regex over every text file (UTF-8 and UTF-16 BOM decoded), whole-word guarded for short tokens, plus manual read of every themed data/script/file.
+  Path shorthand: none; paths are repo-relative. NOTE extensions/<x>/ansible/roles/... are shown as written.
+  README.md hits (ad/GOAD/README.md, extensions/ws01/README.md) are documentation only (spoilers/attack-path docs); they matter for the leftover scan but not for lab behaviour.
+  elk, wazuh, guacamole extensions: NO Game of Thrones identifiers. Only GOAD-lab references: extensions/wazuh/README.md (github PR URL), extensions/guacamole/providers/proxmox/linux.tf:3 desc "guacamole GOAD". elk: none.
+
+====================================================================================================
+0. SUMMARY OF WHERE THE THEME LIVES (in order of weight)
+====================================================================================================
+  - ad/GOAD/data/config.json (~700 lines): all domains, NetBIOS, hosts, users, groups, OUs, SPNs, shares, linked servers, ACLs, passwords, cities, descriptions.
+  - ad/GOAD/README.md: documentation text, many typo variants (see section 17).
+  - ad/GOAD/scripts/*.ps1 + scripts/archives/*.ps1: hardcoded users, hosts, SPNs, GPO name StarkWallpaper, one plaintext password (sexywolfy, FightP3aceAndHonor!).
+  - ad/GOAD/files/: dc02 bot_rdp.ps1, sysvol_scripts/{script,secret}.ps1, srv02/all/arya.txt (themed letter). wwwroot has no themed text.
+  - ad/GOAD/data/inventory_disable_vagrant + ad/GOAD/providers/*/inventory + aws/windows.tf: domain names in comments and in ansible_user (administrator@<fqdn>) and tf domain = "...".
+  - ad/GOAD/providers/{virtualbox,vmware,vmware_esxi}/Vagrantfile + ludus/config.yml: VM names GOAD-DC01.. (lab identifier, not GoT).
+  - extensions/ws01 (casterlyrock, Lannister), extensions/exchange (the-eyrie, lysa.arryn, Arryn, Vale), extensions/lx01 (dragonstone, Baratheon/Lannister groups).
+  - ansible/ shared roles: gpo_remove (StarkWallpaper, OU=North,OU=kingdoms), mssql (commented), parent_child_dns (commented), acl (comment), proxy_server (proxy.sevenkingdoms.local), iis, copy_files (GOAD.png, starks.jpg).
+
+====================================================================================================
+1. DOMAINS / NETBIOS
+====================================================================================================
+sevenkingdoms -> 143 occ / 140 lines forms=sevenkingdoms x136,SEVENKINGDOMS x7 :: ad/GOAD/README.md [10]; ad/GOAD/data/config.json [69]; ad/GOAD/data/inventory_disable_vagrant [5]; ad/GOAD/files/dc02/sysvol_scripts/secret.ps1 [1]; ad/GOAD/providers/aws/inventory [2]; ad/GOAD/providers/aws/windows.tf [3]; ad/GOAD/providers/azure/inventory [2]; ad/GOAD/providers/ludus/inventory [2]; ad/GOAD/providers/proxmox/inventory [2]; ad/GOAD/providers/virtualbox/inventory [2]; ad/GOAD/providers/vmware/inventory [2]; ad/GOAD/providers/vmware_esxi/inventory [2]; ad/GOAD/scripts/constrained_delegation_kerb_only.ps1 [3]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [2]; ad/GOAD/scripts/gpo_abuse.ps1 [2]; ad/GOAD/scripts/ntlm_relay.ps1 [1]; ad/GOAD/scripts/responder.ps1 [1]; ad/GOAD/scripts/sidhistory.ps1 [1]; ansible/roles/linux/proxy_server/defaults/main.yml [1]; ansible/roles/mssql/tasks/main.yml [2]; ansible/roles/parent_child_dns/tasks/main.yml [1]; ansible/roles/settings/gpo_remove/files/remove-gpo.ps1 [2]; extensions/exchange/ansible/roles/exchange_bot/files/botScheduler.ps1 [1]; extensions/exchange/ansible/roles/exchange_bot/files/readMail.ps1 [1]; extensions/exchange/data/config.json [8]; extensions/exchange/extension.json [1]; extensions/exchange/providers/aws/windows.tf [1]; extensions/lx01/data/config.json [2]; extensions/ws01/README.md [1]; extensions/ws01/data/config.json [5]; extensions/ws01/extension.json [1]; extensions/ws01/providers/aws/windows.tf [1]
+north -> 89 occ / 84 lines forms=north x51,North x21,NORTH x17 :: ad/GOAD/README.md [6]; ad/GOAD/data/config.json [48]; ad/GOAD/data/inventory_disable_vagrant [3]; ad/GOAD/files/dc02/bot_rdp.ps1 [1]; ad/GOAD/files/dc02/sysvol_scripts/script.ps1 [1]; ad/GOAD/providers/aws/inventory [1]; ad/GOAD/providers/aws/windows.tf [2]; ad/GOAD/providers/azure/inventory [1]; ad/GOAD/providers/ludus/inventory [1]; ad/GOAD/providers/proxmox/inventory [1]; ad/GOAD/providers/virtualbox/inventory [1]; ad/GOAD/providers/vmware/inventory [1]; ad/GOAD/providers/vmware_esxi/inventory [1]; ad/GOAD/scripts/constrained_delegation_kerb_only.ps1 [3]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [2]; ad/GOAD/scripts/gpo_abuse.ps1 [2]; ad/GOAD/scripts/ntlm_relay.ps1 [1]; ad/GOAD/scripts/rdp_scheduler.ps1 [1]; ad/GOAD/scripts/responder.ps1 [1]; ansible/roles/mssql/tasks/main.yml [2]; ansible/roles/parent_child_dns/tasks/main.yml [1]; ansible/roles/settings/gpo_remove/files/remove-gpo.ps1 [2]; ansible/roles/settings/gpo_remove/tasks/main.yml [1]
+essos -> 64 occ / 62 lines forms=essos x54,ESSOS x10 :: ad/GOAD/README.md [7]; ad/GOAD/data/config.json [41]; ad/GOAD/data/inventory_disable_vagrant [3]; ad/GOAD/providers/aws/inventory [1]; ad/GOAD/providers/aws/windows.tf [2]; ad/GOAD/providers/azure/inventory [1]; ad/GOAD/providers/ludus/inventory [1]; ad/GOAD/providers/proxmox/inventory [1]; ad/GOAD/providers/virtualbox/inventory [1]; ad/GOAD/providers/vmware/inventory [1]; ad/GOAD/providers/vmware_esxi/inventory [1]; ad/GOAD/scripts/sidhistory.ps1 [1]; ansible/roles/acl/tasks/main.yml [1]
+kingdoms -> 2 occ / 2 lines :: ansible/roles/settings/gpo_remove/files/remove-gpo.ps1 [2]
+
+Domain FQDN / NetBIOS details (ad/GOAD/data/config.json):
+  sevenkingdoms.local  NetBIOS SEVENKINGDOMS (config.json:541); DN forms DC=sevenkingdoms,DC=local; trust -> essos.local (542); laps_path OU=Laps,DC=sevenkingdoms,DC=local (543)
+  north.sevenkingdoms.local NetBIOS NORTH (392); laps_path 394; DN written both DC=north,... (lines 8,32,...) and DC=North,... (group/user "path" values, lines ~403-500) -> case-inconsistent
+  essos.local          NetBIOS ESSOS (245); trust -> sevenkingdoms.local (247); laps_path 248
+  Usage forms seen: "sevenkingdoms\\user" (JSON-escaped backslash), "north\\user", "NORTH\\user", "ESSOS\\user", "essos.local\\user" (FQDN\\user in multi_domain_groups_member, lines 297-298,586), user@fqdn (Ludus/aws inventory), "DC=...,DC=..." DNs, URL-style HTTP/host.fqdn SPNs.
+  NORTH also the OU/GPO target label: ansible/roles/settings/gpo_remove/files/remove-gpo.ps1:1,12 "OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local" (OU "North"/"kingdoms" does not exist in GOAD data; hardcoded in shared role).
+  trust/SID-history scripts: ad/GOAD/scripts/sidhistory.ps1:1 (netdom trust sevenkingdoms.local /d:essos.local /enablesidhistory:yes).
+  Provider files that repeat domain names: ad/GOAD/providers/{aws,azure,ludus,proxmox,virtualbox,vmware,vmware_esxi}/inventory (comment banners ";sevenkingdoms.local" etc.); aws/windows.tf:6,15,24,33,42 domain = "..."; azure/inventory + data/inventory_disable_vagrant also hold administrator@<fqdn> as ansible_user.
+  Extensions: ws01 + exchange + lx01 data/config.json domain/path = sevenkingdoms.local; ws01/exchange providers/aws/windows.tf domain = "sevenkingdoms.local".
+  Derived (no literal): CA CN = {{netbios_name}}-CA from ansible/adcs.yml:17,28 -> SEVENKINGDOMS-CA, ESSOS-CA (see section 8).
+
+====================================================================================================
+2. HOST NAMES
+====================================================================================================
+castelblack -> 23 occ / 22 lines forms=castelblack x16,CASTELBLACK x4,Castel Black x3 :: ad/GOAD/README.md [8]; ad/GOAD/data/config.json [8]; ad/GOAD/files/dc02/bot_rdp.ps1 [2]; ad/GOAD/scripts/constrained_delegation_kerb_only.ps1 [3]; ansible/roles/mssql/tasks/main.yml [1]
+kingslanding -> 22 occ / 22 lines forms=King's Landing x12,kingslanding x8,KINGSLANDING x2 :: ad/GOAD/README.md [6]; ad/GOAD/data/config.json [15]; ad/GOAD/scripts/archives/acl.ps1 [1]
+winterfell -> 21 occ / 17 lines forms=winterfell x14,Winterfell x6,WINTERFELL x1 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [7]; ad/GOAD/scripts/constrained_delegation_kerb_only.ps1 [3]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [1]; ansible/roles/mssql/tasks/main.yml [1]; ansible/roles/parent_child_dns/tasks/main.yml [1]
+braavos -> 15 occ / 12 lines forms=braavos x13,BRAAVOS x1,Braavos x1 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [8]
+dragonstone -> 8 occ / 6 lines forms=DragonStone x4,dragonstone x2,DRAGONSTONE x1,Dragonstone x1 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [3]; extensions/lx01/data/config.json [1]
+thewall -> 5 occ / 5 lines :: ad/GOAD/data/config.json [3]; ad/GOAD/scripts/archives/kerberoasting.ps1 [1]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [1]
+casterlyrock -> 4 occ / 4 lines forms=casterlyrock x3,Casterly Rock x1 :: ad/GOAD/data/config.json [1]; extensions/ws01/README.md [1]; extensions/ws01/data/config.json [1]; extensions/ws01/extension.json [1]
+meereen -> 3 occ / 3 lines :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [1]
+theeyrie -> 3 occ / 3 lines :: extensions/exchange/ansible/roles/exchange_bot/files/readMail.ps1 [1]; extensions/exchange/data/config.json [1]; extensions/exchange/extension.json [1]
+eyries -> 2 occ / 2 lines :: extensions/exchange/data/config.json [2]
+castelrock -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+meeren -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+wintefell -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+eyrie -> 1 occ / 1 lines :: ad/GOAD/data/config.json [1]
+bravoos -> 1 occ / 1 lines :: ad/GOAD/scripts/archives/unconstrained_delegation.ps1 [1]
+meren -> 1 occ / 1 lines :: ad/GOAD/scripts/ntlm_relay.ps1 [1]
+bravos -> 1 occ / 1 lines :: ad/GOAD/scripts/responder.ps1 [1]
+
+Host name definitions (value of "hostname"):
+  ad/GOAD/data/config.json:5 kingslanding (dc01) | :29 winterfell (dc02) | :89 castelblack (srv02) | :172 meereen (dc03) | :203 braavos (srv03)
+  extensions/ws01/data/config.json:5 casterlyrock (ws01) | extensions/exchange/data/config.json:5 the-eyrie (srv01) | extensions/lx01/data/config.json:5 dragonstone (lx01, linux)
+  Inventory keys dc01/dc02/dc03/srv01/srv02/srv03/ws01/lx01 are NOT themed (keep).
+  Hostnames also appear as: computer accounts ("kingslanding$", "braavos$" in ACLs config.json:597,598,317), SPN hosts, linked-server data_src (163,232), TERMSRV/castelblack (59), RDP targets (bot_rdp.ps1), delegation scripts, README.
+  Typos of host names in scripts (NOT matching the real name; a rename map must handle them explicitly):
+    ad/GOAD/scripts/ntlm_relay.ps1:1 \\Meren\Private (meereen) | ad/GOAD/scripts/responder.ps1:1 \\Bravos\private (braavos) | ad/GOAD/scripts/archives/unconstrained_delegation.ps1:1 "bravoos" | ad/GOAD/README.md "meeren","castelrock","Wintefell","castelblack.essos.local"(wrong domain)
+  Linked server names (uppercase hostnames used as SQL linked-server names): config.json:162 "BRAAVOS", :231 "CASTELBLACK".
+  Host name derived forms: castelblack$/CASTELBLACK (SQL, upper), Braavos (ca_server config.json:246, Capitalised).
+  VM / resource names are NOT themed: dc01.. in azure/aws terraform and proxmox (DC01..). Themed lab-id only in Vagrantfile/ludus names (GOAD-DC01..) - see section 14.
+
+====================================================================================================
+3. USER NAMES, DISPLAY NAMES, SURNAMES, GIVEN NAMES
+====================================================================================================
+sAMAccountName keys in ad/GOAD/data/config.json (line of the "users" key entry):
+ sevenkingdoms.local (config.json 604-697): tywin.lannister 604, jaime.lannister 613, cersei.lannister 622, tyron.lannister 631, robert.baratheon 640, joffrey.baratheon 649, renly.baratheon 658, stannis.baratheon 667, petyer.baelish 676, lord.varys 685, maester.pycelle 694
+ north.sevenkingdoms.local (425-535): arya.stark 425, eddard.stark 434, catelyn.stark 443, robb.stark 452, sansa.stark 461, brandon.stark 471, rickon.stark 480, hodor 489, jon.snow 498, samwell.tarly 508, jeor.mormont 517; sql_svc 526
+ essos.local (323-387): daenerys.targaryen 323, viserys.targaryen 332, khal.drogo 341, jorah.mormont 350, missandei 359, drogon 368; sql_svc 377
+ extensions/exchange/data/config.json: lysa.arryn 34, robin.arryn 45 (NOT in the design spec table - needs an explicit decision).
+ Spec mapping covers 28 users in ad/GOAD; exchange extension adds lysa.arryn, robin.arryn (unmapped in spec).
+
+Single-name accounts (no dot): hodor (password also hodor), missandei (surname "-"), drogon (surname "-").
+Given-name/surname fields: "firstname"/"surname" capitalisation is inconsistent: north+sevenkingdoms users Capitalised ("Arya","Stark"); essos users lowercase ("daenerys","targaryen","mormont","drogo"); hodor firstname/surname "hodor"; missandei/drogon surname "-".
+Surname typo: sevenkingdoms users use "Lanister" (single n) in surname AND description: config.json lines 606,609,615,618,624,627,633,636,645 (9 lines). Group and username use correct "Lannister". robert.baratheon has surname Baratheon (642) but description "Robert Lanister" (645).
+Description typo: daenerys.targaryen description "Darnerys Targaryen" (config.json:328). README also uses "missande", "samwel.tarlly", "jaime.lanister".
+Other users referenced by name outside config.json: scripts (see token lines below), exchange bot scripts (lysa.arryn@sevenkingdoms.local), README.
+Account-name forms: user, DOMAIN\\user, user@fqdn, "First Last" in description, lowercase-only/Capitalised first/last, email lysa.arryn@sevenkingdoms.local.
+Per-token counts (given names, surnames, nicknames):
+khal -> 17 occ / 14 lines forms=khal x16,Khal x1 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [10]
+jon -> 15 occ / 15 lines forms=jon x13,Jon x2 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [7]; ad/GOAD/scripts/archives/kerberoasting.ps1 [1]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [3]
+snow -> 15 occ / 15 lines forms=snow x13,Snow x2 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [7]; ad/GOAD/scripts/archives/kerberoasting.ps1 [1]; ad/GOAD/scripts/constrained_delegation_use_any.ps1 [3]
+robb -> 14 occ / 14 lines forms=robb x12,Robb x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [8]; ad/GOAD/files/dc02/bot_rdp.ps1 [2]; ad/GOAD/scripts/rdp_scheduler.ps1 [1]; ad/GOAD/scripts/responder.ps1 [1]
+drogo -> 14 occ / 14 lines forms=drogo x13,Drogo x1 :: ad/GOAD/README.md [3]; ad/GOAD/data/config.json [11]
+viserys -> 13 occ / 11 lines forms=viserys x12,Viserys x1 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [9]
+jorah -> 13 occ / 12 lines forms=jorah x12,Jorah x1 :: ad/GOAD/README.md [5]; ad/GOAD/data/config.json [7]
+arya -> 12 occ / 12 lines forms=arya x9,Arya x3 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [9]; ad/GOAD/files/srv02/all/arya.txt [1]
+tywin -> 12 occ / 11 lines forms=tywin x10,Tywin x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/archives/acl.ps1 [3]; extensions/ws01/README.md [1]; extensions/ws01/data/config.json [1]
+jaime -> 12 occ / 11 lines forms=jaime x10,Jaime x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/archives/acl.ps1 [2]; extensions/ws01/README.md [1]; extensions/ws01/data/config.json [1]
+tyron -> 11 occ / 9 lines forms=tyron x9,Tyron x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [6]; ad/GOAD/scripts/archives/acl.ps1 [1]
+jeor -> 10 occ / 10 lines forms=jeor x8,Jeor x2 :: ad/GOAD/README.md [3]; ad/GOAD/data/config.json [6]; ad/GOAD/files/dc02/sysvol_scripts/script.ps1 [1]
+lanister -> 10 occ / 10 lines forms=Lanister x9,lanister x1 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [9]
+joffrey -> 9 occ / 7 lines forms=joffrey x7,Joffrey x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]
+cersei -> 9 occ / 9 lines forms=cersei x7,Cersei x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/archives/acl.ps1 [2]
+stannis -> 9 occ / 9 lines forms=stannis x7,Stannis x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/archives/acl.ps1 [2]
+varys -> 9 occ / 7 lines forms=varys x7,Varys x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/archives/acl.ps1 [1]
+missande -> 9 occ / 7 lines :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/asrep_roasting2.ps1 [1]
+eddard -> 8 occ / 8 lines forms=eddard x6,Eddard x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/ntlm_relay.ps1 [1]
+samwell -> 8 occ / 8 lines forms=samwell x6,Samwell x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/gpo_abuse.ps1 [2]
+tarly -> 8 occ / 8 lines forms=tarly x6,Tarly x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]; ad/GOAD/scripts/gpo_abuse.ps1 [2]
+renly -> 8 occ / 6 lines forms=renly x6,Renly x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [5]
+daenerys -> 8 occ / 8 lines :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [6]
+robert -> 7 occ / 7 lines forms=robert x5,Robert x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]
+lysa -> 7 occ / 7 lines forms=lysa x5,Lysa x2 :: extensions/exchange/ansible/roles/exchange_bot/files/botScheduler.ps1 [1]; extensions/exchange/ansible/roles/exchange_bot/files/readMail.ps1 [1]; extensions/exchange/data/config.json [5]
+catelyn -> 6 occ / 6 lines forms=catelyn x4,Catelyn x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [4]
+brandon -> 6 occ / 6 lines forms=brandon x4,Brandon x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [4]; ad/GOAD/scripts/asrep_roasting.ps1 [1]
+petyer -> 6 occ / 6 lines forms=petyer x4,Petyer x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [4]; ad/GOAD/scripts/archives/acl.ps1 [1]
+sansa -> 5 occ / 5 lines forms=sansa x3,Sansa x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [3]; ad/GOAD/scripts/unconstrained_delegation_user.ps1 [1]
+hodor -> 5 occ / 5 lines :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [4]
+baelish -> 5 occ / 5 lines forms=baelish x3,Baelish x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [3]; ad/GOAD/scripts/archives/acl.ps1 [1]
+maester -> 5 occ / 5 lines forms=maester x3,Maester x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [3]; ad/GOAD/scripts/archives/acl.ps1 [1]
+pycelle -> 5 occ / 5 lines forms=pycelle x3,Pycelle x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [3]; ad/GOAD/scripts/archives/acl.ps1 [1]
+rickon -> 4 occ / 4 lines forms=rickon x2,Rickon x2 :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [3]
+drogon -> 4 occ / 4 lines :: ad/GOAD/data/config.json [4]
+robin -> 3 occ / 3 lines forms=Robin x2,robin x1 :: extensions/exchange/data/config.json [3]
+samwel -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+tarlly -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+  NOTE tokens "jon","snow" (jon.snow), "khal","drogo","robert","lord","maester" are parts of user names; "lord"/"maester" are given names of lord.varys/maester.pycelle.
+  NOTE: tokens lannister/baratheon/stark/mormont/targaryen/arryn are listed under GROUPS (section 4); each is ALSO a surname - see section 15(a).
+
+====================================================================================================
+4. GROUPS
+====================================================================================================
+stark -> 65 occ / 63 lines forms=stark x36,Stark x29 :: ad/GOAD/README.md [11]; ad/GOAD/data/config.json [45]; ad/GOAD/files/dc02/bot_rdp.ps1 [2]; ad/GOAD/scripts/asrep_roasting.ps1 [1]; ad/GOAD/scripts/ntlm_relay.ps1 [1]; ad/GOAD/scripts/rdp_scheduler.ps1 [1]; ad/GOAD/scripts/responder.ps1 [1]; ad/GOAD/scripts/unconstrained_delegation_user.ps1 [1]
+lannister -> 39 occ / 35 lines forms=lannister x30,Lannister x9 :: ad/GOAD/README.md [6]; ad/GOAD/data/config.json [17]; ad/GOAD/scripts/archives/acl.ps1 [5]; extensions/lx01/data/config.json [1]; extensions/ws01/README.md [3]; extensions/ws01/data/config.json [3]
+baratheon -> 38 occ / 38 lines forms=baratheon x21,Baratheon x16,BARATHEON x1 :: ad/GOAD/README.md [8]; ad/GOAD/data/config.json [26]; ad/GOAD/scripts/archives/acl.ps1 [2]; extensions/lx01/data/config.json [2]
+mormont -> 28 occ / 27 lines forms=mormont x20,Mormont x7,MORMONT x1 :: ad/GOAD/README.md [10]; ad/GOAD/data/config.json [16]; ad/GOAD/files/dc02/sysvol_scripts/script.ps1 [1]
+targaryen -> 24 occ / 24 lines forms=targaryen x16,Targaryen x8 :: ad/GOAD/README.md [4]; ad/GOAD/data/config.json [20]
+smallcouncil -> 18 occ / 16 lines forms=Small Council x14,small council x1,SMALL COUNCIL x1,small_council x1,smallcouncil x1 :: ad/GOAD/README.md [3]; ad/GOAD/data/config.json [12]; ad/GOAD/scripts/archives/acl.ps1 [1]
+arryn -> 14 occ / 14 lines forms=Arryn x8,arryn x6 :: extensions/exchange/ansible/roles/exchange_bot/files/botScheduler.ps1 [1]; extensions/exchange/ansible/roles/exchange_bot/files/readMail.ps1 [1]; extensions/exchange/data/config.json [12]
+dragons -> 8 occ / 7 lines :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [6]
+nightwatch -> 7 occ / 7 lines forms=Night Watch x6,NIGHT WATCH x1 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [5]
+kingsguard -> 7 occ / 5 lines forms=KingsGuard x3,KINGSGUARD x2,kingsguard x2 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [3]
+dothraki -> 5 occ / 5 lines forms=Dothraki x4,DOTHRAKI x1 :: ad/GOAD/README.md [2]; ad/GOAD/data/config.json [3]
+spys -> 5 occ / 5 lines :: ad/GOAD/README.md [1]; ad/GOAD/data/config.json [4]
+greatmaster -> 3 occ / 3 lines :: ad/GOAD/data/config.json [3]
+starks -> 2 occ / 2 lines forms=STARKS x1,starks x1 :: ad/GOAD/README.md [2]
+dragonrider -> 2 occ / 2 lines :: ad/GOAD/data/config.json [2]
+queenprotector -> 2 occ / 2 lines :: ad/GOAD/data/config.json [2]
+lanisters -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+dragon -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+targeryen -> 1 occ / 1 lines :: ad/GOAD/README.md [1]
+
+Group definitions (ad/GOAD/data/config.json):
+  sevenkingdoms.local: Lannister 557 (OU=Westerlands), Baratheon 561 (OU=Stormlands), Small Council 565 (OU=Crownlands), DragonStone 568, KingsGuard 571, DragonRider 574, AcrossTheNarrowSea (domainlocal) 579; multi_domain_groups_member AcrossTheNarrowSea 585-586
+  north.sevenkingdoms.local: Stark 400, Night Watch 404, Mormont 408, AcrossTheSea (domainlocal) 414
+  essos.local: greatmaster (universal) 257, Targaryen 262, Dothraki 266, Dragons 270, QueenProtector 274, DragonsFriends (domainlocal) 286, Spys (domainlocal) 290; multi_domain_groups_member DragonsFriends 296-298, Spys 300-301
+  Group references also in: local_groups (Remote Desktop Users / Administrators lists), shares ACL ("full": "NORTH\\Stark"), laps_readers ("Spys"), ADCS esc13 group ("greatmaster"), ACL for/to fields (e.g. "KingsGuard","DragonStone","Small Council","DragonsFriends"), ext lx01 sudoers/ssh groups, ext ws01/exchange local_groups.
+  Group-name case forms: "Small Council" (space) vs README SMALL COUNCIL, smallcouncil (README), small_council (ACL key id config.json:593 "self-self-membership-on-group_tyron_small_council"), "Night Watch" vs NIGHT WATCH; DragonStone vs README DRAGONSTONE/Dragonstone; KingsGuard vs kingsguard; greatmaster lowercase in config (3 lines) but README mentions? none.
+  Typo: README "AccorsTheNarrowSea" (group is AcrossTheNarrowSea); README "TARGERYEN", "STARKS/starks", "LANISTERS".
+  ACL object ids that embed themed words (JSON keys, safe to rename but part of ids): GenericAll_khal_viserys, GenericAll_spy_jorah, GenericAll_khal_esc4, WriteProperty_petyer_domadmin, GenericWrite_DragonsFriends_braavos, GenericAll_missandei_khal, GenericAll_gmsaDragon_drogo, GenericWrite_missandei_viserys, forcechangepassword_tywin_jaime, GenericWrite_on_user_jaimie_joffrey (typo jaimie), Writedacl_joffrey_tyron, self-self-membership-on-group_tyron_small_council, addmember_smallcouncil_DragonStone, write_owner_dragonstone_kingsguard, GenericAll_kingsguard_stanis (typo stanis), GenericAll_stanis_dc, GenericAll_group_acrrosdom_dc (typo), GenericAll_varys_domadmin(_holder), WriteDACL_renly_Crownlands (config.json:313-320, 590-601).
+  "stanis","jaimie","acrrosdom","smallcouncil" are extra misspelled tokens inside ACL ids (not matched as users).
+
+====================================================================================================
+5. ORGANISATIONAL UNITS
+====================================================================================================
+crownlands -> 17 occ / 16 lines :: ad/GOAD/data/config.json [16]
+vale -> 4 occ / 4 lines :: ad/GOAD/data/config.json [1]; extensions/exchange/data/config.json [3]
+westerlands -> 3 occ / 3 lines :: ad/GOAD/data/config.json [3]
+stormlands -> 2 occ / 2 lines :: ad/GOAD/data/config.json [2]
+ironislands -> 1 occ / 1 lines :: ad/GOAD/data/config.json [1]
+riverlands -> 1 occ / 1 lines :: ad/GOAD/data/config.json [1]
+reach -> 1 occ / 1 lines :: ad/GOAD/data/config.json [1]
+dorne -> 1 occ / 1 lines :: ad/GOAD/data/config.json [1]
+
+  OU definitions: config.json organisation_units under sevenkingdoms.local lines 545-552: Vale 545, IronIslands 546, Riverlands 547, Crownlands 548, Stormlands 549, Westerlands 550, Reach 551, Dorne 552 (names:, IronIslands, Riverlands, Crownlands, Stormlands, Westerlands, Reach, Dorne) (each "path": "DC=sevenkingdoms,DC=local").
+  OU used in user/group path values: OU=Crownlands (users and groups; 16 lines), OU=Westerlands (Lannister group + tyron.lannister), OU=Stormlands (Baratheon group); extension exchange uses OU=Vale (Arryn group + lysa/robin; extensions/exchange/data/config.json:28,43,54). ACL WriteDACL_renly_Crownlands to OU=Crownlands (config.json:601).
+  Non-themed OUs: OU=Laps (laps_path) - keep. Reach appears 1 line only (the OU definition); common-word false positives (foreach etc.) excluded.
+  Hardcoded OU in shared role: ansible/roles/settings/gpo_remove/files/remove-gpo.ps1:1,12 OU=North,OU=kingdoms.
+
+====================================================================================================
+6. SERVICE ACCOUNTS / gMSA / MACHINE ACCOUNTS
+====================================================================================================
+gmsadragon -> 4 occ / 3 lines :: ad/GOAD/data/config.json [3]
+  gMSA: config.json:306 gMSA_Name "gmsaDragon"; :307 gMSA_FQDN "gmsaDragon.essos.local"; :308 SPNs HTTP/braavos, HTTP/braavos.essos.local; :309 gMSA_HostNames ["braavos"]; ACL id GenericAll_gmsaDragon_drogo (:319, "for": "gmsaDragon$", "to": "drogon").
+  sql_svc (north.config.json:526-535, essos 377-387): generic name, NOT themed (keep per spec), but its SPNs embed host names (section 7). Password YouWillNotKerboroast1ngMeeeeee not themed.
+  Other accounts: ansible, vagrant, administrator, goadmin (aws/azure inventory admin_user=goadmin; GOAD-derived name), localuser - lab accounts, not GoT. "goadmin" is a GOAD-branded account name.
+  Machine accounts used in ACLs: kingslanding$ (config.json:597,598), braavos$ (317).
+
+====================================================================================================
+7. SPNs / SHARES / DB NAMES / LINKED SERVERS / DELEGATION TARGETS
+====================================================================================================
+SPNs (ad/GOAD/data/config.json):
+  :469 sansa.stark  HTTP/eyrie.north.sevenkingdoms.local   (note "eyrie" - same word as exchange host the-eyrie but a different host-less SPN)
+  :506 jon.snow     HTTP/thewall.north.sevenkingdoms.local
+  :534 sql_svc(north) MSSQLSvc/castelblack.north.sevenkingdoms.local:1433 and without port
+  :385 sql_svc(essos) MSSQLSvc/braavos.essos.local:1433 and without port
+  :308 gMSA SPNs HTTP/braavos, HTTP/braavos.essos.local
+  :59 credential target key "TERMSRV/castelblack" (stored credential vuln)
+  Scripts: ad/GOAD/scripts/constrained_delegation_use_any.ps1:1 CIFS/thewall.north.sevenkingdoms.local; :3 CIFS/winterfell.north.sevenkingdoms.local, CIFS/winterfell; constrained_delegation_kerb_only.ps1:2-4 HTTP/winterfell(.north.sevenkingdoms.local) on computer "castelblack$"; scripts/archives/kerberoasting.ps1:1 HTTP/thewallserver (typo variant); ansible/roles/mssql/tasks/main.yml:80,82 (commented examples).
+Shares / paths:
+  config.json:129-136 share "thewall" (key at 130) path C:\\thewall, full NORTH\\Stark, change NORTH\\jon.snow,NORTH\\samwell.tarly, read Users
+  config.json:108-110 dirs C:\\shares, C:\\shares\\all; file letter_in_shares (:117-120) src srv02/all/arya.txt dest C:\\shares\\all\\arya.txt
+  Scripts using UNC to themed hosts: ntlm_relay.ps1:1 \\Meren\Private ; responder.ps1:1 \\Bravos\private (PSDrive roots, names "Public"/"Private" generic).
+SQL: config.json:143-158 sysadmins/execute-as: NORTH\\jon.snow, NORTH\\samwell.tarly, NORTH\\brandon.stark, NORTH\\arya.stark; ids arya_master_dbo (:149), arya_dbms_dbo (:154) (name contains arya); ESSOS\\khal.drogo (:224,234), ESSOS\\jorah.mormont (:227). Databases master/msdb generic. Linked servers BRAAVOS (:162, data_src braavos.essos.local :163, remote sa/sa_P@ssw0rd!Ess0s :165) and CASTELBLACK (:231, data_src castelblack.north.sevenkingdoms.local :232, remote sa/Sup1_sa_P@ssw0rd! :234).
+Scheduled-task names are generic (connect_bot, ntlm_bot, responder_bot) but their runas users/passwords are themed: rdp_scheduler.ps1 (north\\robb.stark / sexywolfy), responder.ps1 (north.sevenkingdoms.local\\robb.stark / sexywolfy), ntlm_relay.ps1 (north.sevenkingdoms.local\\eddard.stark / FightP3aceAndHonor!).
+GPO: name "StarkWallpaper" (ad/GOAD/scripts/gpo_abuse.ps1: 12 hits incl. Set-GPPermissions -TargetName samwell.tarly, DN DC=north,DC=sevenkingdoms,DC=local lines); shared role ansible/roles/settings/gpo_remove/files/remove-gpo.ps1 (StarkWallpaper, Remove-StarkWallpaper, OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local) and its tasks/main.yml:1 (task name "StarkWallpaper ... North users").
+LAPS: laps_path/laps_readers: jorah.mormont, Spys (config.json:251-254).
+Exchange extension: EWS URL https://the-eyrie/EWS/Exchange.asmx (readMail.ps1:6), mailbox lysa.arryn@sevenkingdoms.local (readMail.ps1:4), password rob1nIsMyHeart (botScheduler.ps1:5, readMail.ps1:5), user sevenkingdoms\\lysa.arryn (botScheduler.ps1:4).
+
+====================================================================================================
+8. ADCS CA / TEMPLATE NAMES
+====================================================================================================
+  CA server host: config.json:246 "ca_server": "Braavos" (essos). sevenkingdoms CA is on dc01 (host kingslanding) - no ca_server key for it.
+  CA common name is DERIVED at runtime: ansible/adcs.yml:17,28 ca_common_name = "{{netbios_name}}-CA" => SEVENKINGDOMS-CA and ESSOS-CA (no literal in files; changes automatically with NetBIOS).
+  Templates: ESC1..ESC15 / ESC9, ESC13 names are NOT themed (keep). ansible/roles/adcs_templates/files/ESC*.json (UTF-16 BOM) contain NO themed tokens; they hold no domain strings.
+  Themed bindings: config.json:191 ca_manager "essos\\viserys.targaryen" (ESC7); :196 adcs_esc13_group "greatmaster"; :197 adcs_esc13_template "ESC13"; :315 ACL to CN=ESC4,CN=Certificate Templates,...,DC=essos,DC=local for khal.drogo (DN with essos domain).
+  Role code with no themed literals: roles/vulns/adcs_esc7, adcs_esc13 (files/esc13.ps1 is generic; takes -esc13group/-esc13templateName params), adcs_esc6/11/15, adcs_esc10_case1/2.
+  Groups/templates where domain name appears in DN: only the ACL at :315 and OU=Laps DNs.
+  ADCS role README text mentions none of the themed words. ADCSTemplate module (roles/adcs_templates and roles/vulns/adcs_templates, duplicated) is third-party generic code (hits only for false-positive substring "targ(et)").
+
+====================================================================================================
+9. CITY / LOCATION VALUES (users "city" field)
+====================================================================================================
+  "city" values in ad/GOAD/data/config.json (user city; also surfaces in AD attribute l):
+    "Winterfell": lines 429,456,465,475,484,493 (arya, robb, sansa, brandon, rickon, hodor)
+    "King's Landing": 438,447,617,626,635,644,653,662,671,680,689,698 (12 lines; eddard, catelyn + all sevenkingdoms users except tywin) -> note apostrophe in value
+    "Castel Black": 502,512,521 (jon, samwell, jeor)
+    "Casterly Rock": 608 (tywin.lannister)
+    "-": placeholder for essos users (327,336,345,354,363,372) and sql_svc: not themed
+  extensions/exchange/data/config.json:38,49 city "The Eyries" (lysa.arryn, robin.arryn).
+  Forms: King's Landing (curly? no, ASCII apostrophe), Castel Black (two words) vs castelblack host; Casterly Rock (two words) vs casterlyrock host.
+
+====================================================================================================
+10. WEB / SYSVOL / FILE CONTENT TEXT
+====================================================================================================
+  ad/GOAD/files/srv02/all/arya.txt (letter, themed content): "Hey Arya", the sword named "Needle", signed "John"/"sis", subject "Quick Departure". 1 file, 4 themed words (Arya, Needle, John, sis). Rewrite as new free text; name also in file-name section.
+  ad/GOAD/files/dc02/sysvol_scripts/script.ps1: $user = "NORTH\\jeor.mormont" (line 4), $password = "_L0ngCl@w_" (line 5); comment lines generic.
+  ad/GOAD/files/dc02/sysvol_scripts/secret.ps1: line 2 comment `$domain="sevenkingdoms.local"`; line 13 signature comment "# T.L." (initials of Tywin Lannister). The encrypted $secret blob / AES key bytes are opaque (decrypt to a themed secret? decrypts to the password of the user; unverified - NOT decrypted here).
+  ad/GOAD/files/dc02/bot_rdp.ps1: robb.stark (lines 2,4), castelblack (2,5: query session ... /server:castelblack, mstsc /v:castelblack), "NORTH\\robb.stark" (4).
+  ad/GOAD/files/srv02/wwwroot/{index.html,Default.aspx,Web.config}: NO themed text (index.html "Please follow this link to upload your files"). Binaries in bin/ - see section 16.
+  ansible/roles/iis/files/index.html:5 "<p>GOAD SAMPLE PAGE</p>" (shared role; GOAD-branded, not GoT).
+  ansible/roles/settings/copy_files: files GOAD.png (binary image, themed lab logo) and starks.jpg (image, Stark sigil per name; NOT referenced by any task - only in ad/GOAD/README.md) ; task copy_files/tasks/main.yml:6,8,9 "Download GOAD img", src/dest GOAD.png.
+  ad/GOAD/scripts/gpo_abuse.ps1: comment text "Allow samwell.tarly to Edit Settings of the GPO", wallpaper path C:\\tmp\\GOAD.png (commented line, GOAD.png).
+  DNS/CN strings in README: kingslanding.sevenkingdoms.local etc.
+
+====================================================================================================
+11. FILE AND DIRECTORY NAMES CONTAINING THEMED TOKENS
+====================================================================================================
+  ad/GOAD/                                  (directory name = lab id "GOAD"; also ad/GOAD/data/inventory domain_name=GOAD)
+  ad/GOAD/files/srv02/all/arya.txt          (themed file name; referenced as src in config.json:118-119 and dest C:\\shares\\all\\arya.txt)
+  ansible/roles/settings/copy_files/files/GOAD.png   (binary, referenced by copy_files/tasks/main.yml:8,9)
+  ansible/roles/settings/copy_files/files/starks.jpg (binary, themed name, referenced by nothing in code)
+  extensions/exchange/ansible/roles/ludus_exchange/ ; extensions/*/ names (ws01, exchange, lx01, elk, wazuh, guacamole) NOT themed.
+  No other file or directory names in scope contain themed tokens (checked all 456 paths).
+  Inventory keys / dict_key: dc01 dc02 dc03 srv01 srv02 srv03 ws01 lx01 - not themed (spec: keep).
+
+====================================================================================================
+12. DESCRIPTIONS / COMMENTS / FREE TEXT
+====================================================================================================
+  config.json "description" values (themed): Darnerys Targaryen 328 (typo), Viserys Targaryen 337, Khal Drogo 346, Jorah Mormont 355, missandei 364, drogon 373, Arya Stark 430, Eddard Stark 439, Catelyn Stark 448, Robb Stark 457, Sansa Stark 466, Brandon Stark 476, Rickon Stark 485, "Brainless Giant" 494 (hodor), Jon Snow 503, "Samwell Tarly (Password : Heartsbane)" 513 (LEAKS PASSWORD), Jeor Mormont 522, Tywin Lanister 609, Jaime Lanister 618, Cersei Lanister 627, Tyron Lanister 636, "Robert Lanister" 645 (robert.baratheon), Joffrey Baratheon 654, Renly Baratheon 663, Stannis Baratheon 672, Petyer Baelish 681, Lord Varys 690, Maester Pycelle 699.
+  Exchange extension descriptions: Lysa Arryn (:39), Robin Arryn (:50).
+  "sql service" (generic) and "-" not themed.
+  Extension.json description/machines text: extensions/ws01/extension.json:5 "ws01 (casterlyrock.sevenkingdoms.local)"; extensions/exchange/extension.json:3 "Add an exchange to goad lab", :5 "srv01 (the-eyrie.sevenkingdoms.local)"; extensions/lx01/extension.json (GOAD compatibility only).
+  extension.json "compatibility": ["GOAD","GOAD-Light","GOAD-Mini"] in ws01, exchange, lx01 (lab ids; APEXTASK needs its own id).
+  ansible comments with themed text (shared roles, commented-out): mssql/tasks/main.yml:80,82; parent_child_dns/tasks/main.yml:16; acl/tasks/main.yml:30 (CN=Extended-Rights,...,DC=essos,DC=local); proxy_server/defaults/main.yml:3 proxy_fqdn "proxy.sevenkingdoms.local" (live value, not comment); mssql/defaults/main.yml:1 "# GOAD / NHA".
+  Scripts comments: rdp_scheduler.ps1, ntlm_relay.ps1 etc. only in values; archives/acl.ps1 has "Get-ADUser ... tywin.lannister" etc. (16 themed lines, archive only).
+
+====================================================================================================
+13. PASSWORDS / CREDENTIALS THAT ARE THEMED (exact strings)
+====================================================================================================
+Format: string  (location file:line  -> account/use). "user=pw" marks password equal to username or another character.
+  Needle                       config.json:428 arya.stark; also named in arya.txt
+  FightP3aceAndHonor!          config.json:437 eddard.stark; ad/GOAD/scripts/ntlm_relay.ps1:5
+  robbsansabradonaryarickon    config.json:446 catelyn.stark (embeds children first names: robb sansa bran(don) arya rickon)
+  sexywolfy                    config.json:61 (credential secret), :63 runas_password, :69 autologon, :455 robb.stark; scripts/rdp_scheduler.ps1:4; scripts/responder.ps1:5 (themed: wolf)
+  iseedeadpeople               config.json:474 brandon.stark
+  Winter2022                   config.json:483 rickon.stark (themed "Winter")
+  hodor                        config.json:492 hodor (password == username == surname == firstname) - weak-password vuln depends on this
+  iknownothing                 config.json:501 jon.snow
+  Heartsbane                   config.json:511 samwell.tarly; ALSO leaked in description :513
+  _L0ngCl@w_                   config.json:520 jeor.mormont; ad/GOAD/files/dc02/sysvol_scripts/script.ps1:5 (SYSVOL cleartext)
+  BurnThemAll!                 config.json:326 daenerys.targaryen
+  GoldCrown                    config.json:335 viserys.targaryen
+  horse                        config.json:344 khal.drogo
+  H0nnor!                      config.json:353 jorah.mormont
+  fr3edom                      config.json:362 missandei (not GoT-word, themed by "freedom"/Missandei) - weak
+  Dracarys                     config.json:371 drogon; (also unrelated DRACARYS lab uses it: ansible/roles/linux/glpi, out of scope)
+  powerkingftw135              config.json:607 tywin.lannister (themed "power king")
+  cersei                       config.json:616 jaime.lannister  (password = another user's name)
+  il0vejaime                   config.json:625 cersei.lannister (password contains another user's name jaime)
+  Alc00L&S3x                   config.json:634 tyron.lannister (not themed but character-flavour)
+  iamthekingoftheworld         config.json:643 robert.baratheon
+  1killerlion                  config.json:652 joffrey.baratheon (lion = Lannister sigil)
+  lorastyrell                  config.json:661 renly.baratheon (Loras Tyrell)
+  Drag0nst0ne                  config.json:670 stannis.baratheon (Dragonstone)
+  @littlefinger@               config.json:679 petyer.baelish
+  _W1sper_$                    config.json:688 lord.varys (whisper)
+  MaesterOfMaesters            config.json:697 maester.pycelle
+  sa_P@ssw0rd!Ess0s            config.json:165 (remote_password), :221 (sa_password srv03 braavos); embeds domain name "Ess0s" -> themed
+  Sup1_sa_P@ssw0rd!            config.json:140 (sa_password srv02), :234 (remote_password); NOT themed ("Sup1" + generic)
+  rob1nIsMyHeart               extensions/exchange/data/config.json:37 lysa.arryn; extensions/exchange/ansible/roles/exchange_bot/files/botScheduler.ps1:5; readMail.ps1:5
+  mommy                        extensions/exchange/data/config.json:48 robin.arryn (not GoT-specific word, character flavour)
+NOT themed (keep): 345ertdfg (sansa), YouWillNotKerboroast1ngMeeeeee (both sql_svc, config.json:380,529), local_admin_password / domain_password / ansible_password random strings (8dCT-DJjgScp, NgtI75cKV+Pu, Ufe-bVXSx9rk, 978i2pF43UJ-, EP+xh7Rk6j90, FP.xh5Fk9Z1c, HGLXP@ssw_rd$), vagrant/vagrant.
+Passwords equal to username (design says set to new username): hodor/hodor ONLY (config.json:489-492). No other account has pw == sAMAccountName.
+Passwords with an embedded username/domain/host: robbsansabradonaryarickon (family first names), il0vejaime (jaime), cersei (user cersei), sa_P@ssw0rd!Ess0s (Ess0s ~ essos), Drag0nst0ne (group DragonStone).
+Passwords duplicated across files (must change consistently): sexywolfy (config.json x4 + 2 scripts), _L0ngCl@w_ (config + SYSVOL script.ps1), FightP3aceAndHonor! (config + ntlm_relay.ps1), rob1nIsMyHeart (ext config + 2 exchange scripts), Heartsbane (config pw + description), sa_P@ssw0rd!Ess0s / Sup1_sa_P@ssw0rd! (cross-linked sa/remote_password pairs: srv02 sa_password <-> srv03 linked remote_password and vice versa).
+secret.ps1 encrypted blob (ad/GOAD/files/dc02/sysvol_scripts/secret.ps1:9-10): AES key bytes + SecureString; plaintext not recovered in this inventory.
+
+====================================================================================================
+14. LAB IDENTIFIERS (GOAD-style names, not GoT)
+====================================================================================================
+goad -> 69 occ / 61 lines forms=GOAD x60,goad x9 :: ad/GOAD/README.md [9]; ad/GOAD/data/inventory [1]; ad/GOAD/data/inventory_disable_vagrant [1]; ad/GOAD/providers/ludus/config.yml [5]; ad/GOAD/providers/virtualbox/Vagrantfile [5]; ad/GOAD/providers/vmware/Vagrantfile [5]; ad/GOAD/providers/vmware_esxi/Vagrantfile [5]; ad/GOAD/scripts/gpo_abuse.ps1 [1]; ansible/requirements.yml [2]; ansible/requirements_311.yml [2]; ansible/roles/iis/files/index.html [1]; ansible/roles/mssql/defaults/main.yml [1]; ansible/roles/settings/copy_files/tasks/main.yml [3]; extensions/exchange/extension.json [4]; extensions/exchange/providers/ludus/config.yml [1]; extensions/guacamole/providers/proxmox/linux.tf [1]; extensions/lx01/extension.json [3]; extensions/lx01/providers/proxmox/linux.tf [1]; extensions/wazuh/README.md [1]; extensions/ws01/README.md [4]; extensions/ws01/extension.json [3]; extensions/ws01/providers/ludus/config.yml [1]; extensions/ws01/providers/proxmox/ws01.tf [1]
+goadmin -> 3 occ / 3 lines :: ad/GOAD/providers/aws/inventory [1]; ad/GOAD/providers/azure/inventory [1]; extensions/exchange/ansible/roles/ludus_exchange/tasks/ludus-create-mailbox.yml [1]
+  GOAD VM names: Vagrantfiles (virtualbox, vmware, vmware_esxi) lines 3,5,7,9,11 = GOAD-DC01, GOAD-DC02, GOAD-DC03, GOAD-SRV02, GOAD-SRV03; ludus/config.yml vm_name "{{ range_id }}-GOAD-DC01.. SRV03" (lines 2,11,20,29,38); extensions: ws01 ludus config.yml:1 "GOAD-WS01", ws01 proxmox ws01.tf:15 name "GOAD-WS01", exchange ludus config.yml:1 "GOAD-SRV01"; lx01/guacamole proxmox linux.tf:3 desc "... GOAD".
+  domain_name=GOAD (ad/GOAD/data/inventory:4, ad/GOAD/data/inventory_disable_vagrant:21): selects ad/<domain_name> folder (so it is the lab-folder id and must become APEXTASK).
+  admin_user=goadmin (providers/aws/inventory:20, providers/azure/inventory:20); referenced in extensions/exchange/.../ludus-create-mailbox.yml:6 excludedUsers list.
+  GOAD in shared code: ansible/requirements.yml:14,16 and requirements_311.yml:15,17 (commented collection name goad.windows), roles/iis/files/index.html:5, roles/mssql/defaults/main.yml:1, roles/settings/copy_files (GOAD.png).
+  Compatibility strings GOAD / GOAD-Light / GOAD-Mini: extensions/{ws01,exchange,lx01}/extension.json:8-10 (these are what goad.py matches against the lab name -> new lab id must be added, extension copies need "APEXTASK" ... decision for Task 6/8).
+  Other labs present in ad/ (GOAD-Light, GOAD-Mini, SCCM, DRACARYS...) are OUT OF SCOPE and unchanged.
+  Inventory key naming/IP octets (.10 .11 .12 .22 .23 .21 .31 .32 .50-.52) not themed.
+
+====================================================================================================
+15. (a) TOKENS THAT ARE BOTH A GROUP NAME AND A SURNAME (exact file:line)
+====================================================================================================
+   Key hazard: a flat token map cannot be used - the SAME string "Stark" is a group (-> Engineering) in some lines and a surname/description part (-> per-user surname, e.g. Keller) in others. Map by field, not by token.
+   Each line below is ad/GOAD/data/config.json unless stated. G=group definition, M=group membership/ACL/local_groups/share, S=surname field, D=description, U=part of a username key/DN/ACL, R=other.
+  Stark   G:400  M:41,102,133,431,440,449,458,467,477,486,495,504  S:427,436,445,454,463,473,482  D:430,439,448,457,466,476,485  U: x.stark usernames 36-38,60,62,67-68,147,151,156,401,425,434,443,452,461,471,480.  README: groups/users mix (ad/GOAD/README.md 11 lines); scripts: gpo_abuse.ps1 "StarkWallpaper" (GPO name, 12), asrep_roasting.ps1:1 brandon.stark, rdp_scheduler.ps1/responder.ps1/bot_rdp.ps1 robb.stark, unconstrained_delegation_user.ps1:1 sansa.stark, ntlm_relay.ps1:4 eddard.stark.
+  Baratheon G:561  M:18,628,646,655,664,673 ; extensions/lx01/data/config.json:12 (sudoers),13 (ssh)  S:642,651,660,669  D:654,663,672  U:12,25,562,591,592,596,597,601,640,649,658,667
+  Mormont  G:408  M:101,523  S:352 (lowercase "mormont" jorah), 519 ("Mormont" jeor)  D:355,522  U:97,227,252,314,316,350,405,409,517
+  Targaryen G:262  M:183,329,338,356 (356 = jorah.mormont in group Targaryen)  S:325,334 (lowercase)  D:328,337  U:179,191,263,287,298,313,316,320,323,332,586  (multi_domain_groups_member essos.local\\daenerys.targaryen at 298,586)
+  Lannister G:557  M:610,619,628,637,655 ; extensions/lx01/data/config.json:13; extensions/ws01/data/config.json:16 (Remote Desktop Users sevenkingdoms\\Lannister), extensions/ws01/README.md:17  S: surname field is MISSPELLED "Lanister" (lines 606,615,624,633; 4 users)   D:609,618,627,636,645  U:13,297,558,590-593,604,613,622,631
+  Arryn (extensions/exchange/data/config.json)  G:26 (def), M:15 (Remote Desktop Users sevenkingdoms\\Arryn), 41,52  S:36,47  D:39,50  U:12,27,34,45
+  Also group==given/other pairs: "Snow"/"Tarly"/"Baelish"/"Varys"/"Pycelle"/"Drogo"/"Stark" appear as surnames only (no same-named group). Group "Dragons" vs user "drogon" vs gMSA "gmsaDragon" share the "drag" stem but are different strings; "DragonStone" is BOTH a group (sevenkingdoms) AND the lx01 host name (extensions/lx01/data/config.json:5 "dragonstone").
+  Case difference between group and surname usage: essos surname fields are lowercase ("targaryen","mormont","drogo") while group names are Capitalised ("Targaryen","Mormont"); north surnames are Capitalised ("Stark","Mormont").
+  Raw per-file line numbers for these tokens (from the scan, distinct lines):
+   stark: ad/GOAD/data/config.json: 36,37,38,41,60,62,67,68,102,133,147,151,156,400,401,425,427,430,431,434,436,439,440,443,445,448,449,452,454,457,458,461,463,466,467,471,473,476,477,480,482,485,486,495,504; ad/GOAD/files/dc02/bot_rdp.ps1: 2,4
+   baratheon: ad/GOAD/data/config.json: 12,18,25,561,562,591,592,596,597,601,628,640,642,646,649,651,654,655,658,660,663,664,667,669,672,673; extensions/lx01/data/config.json: 12,13
+   mormont: ad/GOAD/data/config.json: 97,101,227,252,314,316,350,352,355,405,408,409,517,519,522,523
+   targaryen: ad/GOAD/data/config.json: 179,183,191,262,263,287,298,313,316,320,323,325,328,329,332,334,337,338,356,586
+   lannister: ad/GOAD/data/config.json: 13,297,557,558,590,591,592,593,604,610,613,619,622,628,631,637,655; extensions/lx01/data/config.json: 13; extensions/ws01/data/config.json: 12,13,16
+   arryn: extensions/exchange/data/config.json: 12,15,26,27,34,36,39,41,45,47,50,52
+   dragonstone: ad/GOAD/data/config.json: 568,594,595; extensions/lx01/data/config.json: 5
+
+====================================================================================================
+16. (b) UTF-16 AND BINARY FILES
+====================================================================================================
+UTF-16 (BOM) text files, 15: ALL read with UTF-16 decoding; NONE contain themed tokens (only false-positive substring "targ" in "target" in ADCSTemplate .psm1/README, which are excluded from the token list):
+   ansible/roles/adcs_templates/files/ADCSTemplate/ADCSTemplate.psd1
+   ansible/roles/adcs_templates/files/ADCSTemplate/DSCResources/COMMUNITY_ADCSTemplate/COMMUNITY_ADCSTemplate.psm1
+   ansible/roles/adcs_templates/files/ADCSTemplate/DSCResources/COMMUNITY_ADCSTemplate/COMMUNITY_ADCSTemplate.schema.mof
+   ansible/roles/adcs_templates/files/ADCSTemplate/Examples/PowerShellCMS.json
+   ansible/roles/adcs_templates/files/ADCSTemplate/Examples/Tanium.json
+   ansible/roles/adcs_templates/files/ESC1.json
+   ansible/roles/adcs_templates/files/ESC2.json
+   ansible/roles/adcs_templates/files/ESC3-CRA.json
+   ansible/roles/adcs_templates/files/ESC3.json
+   ansible/roles/adcs_templates/files/ESC4.json
+   ansible/roles/vulns/adcs_templates/files/ADCSTemplate/ADCSTemplate.psd1
+   ansible/roles/vulns/adcs_templates/files/ADCSTemplate/DSCResources/COMMUNITY_ADCSTemplate/COMMUNITY_ADCSTemplate.psm1
+   ansible/roles/vulns/adcs_templates/files/ADCSTemplate/DSCResources/COMMUNITY_ADCSTemplate/COMMUNITY_ADCSTemplate.schema.mof
+   ansible/roles/vulns/adcs_templates/files/ADCSTemplate/Examples/PowerShellCMS.json
+   ansible/roles/vulns/adcs_templates/files/ADCSTemplate/Examples/Tanium.json
+  (roles/adcs_templates and roles/vulns/adcs_templates are duplicate copies of the same module; ESC1..ESC4/ESC3-CRA json files are UTF-16 and carry no domain/CA names.)
+
+Binary files (NUL bytes), 46 total, searched as latin-1 and UTF-16LE for distinctive tokens (sevenkingdoms, winterfell, castelblack, kingslanding, braavos, meereen, lannister, baratheon, targaryen, essos.local, stark, dracarys): ZERO themed hits in any binary.
+  ad/GOAD/files/srv02/wwwroot/bin/WebApp.dll (5120 B), WebApp.pdb (15872 B)   - compiled web app; no themed strings (namespace WebApp.Default).
+  ad/GOAD/files/srv02/wwwroot/bin/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll
+  ad/GOAD/files/srv02/wwwroot/bin/roslyn/*.dll|*.exe (csc.exe, csi.exe, vbc.exe, VBCSCompiler.exe, System.*.dll, Microsoft.CodeAnalysis*.dll, DiaSymReader) - 40 third-party Roslyn binaries; no themed strings. Not editable / no need to repack.
+  ansible/roles/logs_windows/files/Sysmon.zip and extensions/elk/ansible/roles/logs_windows/files/Sysmon.zip (3,053,606 B each): zip entries Sysmon.exe, Sysmon64.exe, Eula.txt - vendor binaries, no themed content.
+  ansible/roles/settings/copy_files/files/GOAD.png (660,143 B) and starks.jpg (111,372 B): IMAGES. Content not text-searchable; filenames are themed (GOAD, Starks). Visual content (logo / Stark sigil) cannot be renamed by the text engine -> report to user; copy_files task only references GOAD.png.
+  Text-like opaque blobs: ad/GOAD/files/dc02/sysvol_scripts/secret.ps1 (encrypted SecureString) and the diagrams (ad/GOAD/README image refs diagram-GOAD_compromission_Path_dark.png, GOAD_schema.png are external, not in scope tree).
+  .gitkeep: ad/GOAD/files/srv02/wwwroot/upload/.gitkeep (empty dir marker; a renamed copy must preserve it).
+  Note: no archive (zip/tar) in ad/GOAD besides scripts/archives/ which is a plain directory of .ps1 files, not an archive file.
+
+====================================================================================================
+17. (c) TOKENS WITH MULTIPLE CASE FORMS (and spelling variants)
+====================================================================================================
+Case forms found per token (literal spellings with counts; separator variants listed too):
+  sevenkingdoms      sevenkingdoms x136, SEVENKINGDOMS x7
+  north              north x51, North x21, NORTH x17
+  goad               GOAD x60, goad x9
+  stark              stark x36, Stark x29
+  essos              essos x54, ESSOS x10
+  lannister          lannister x30, Lannister x9
+  baratheon          baratheon x21, Baratheon x16, BARATHEON x1
+  mormont            mormont x20, Mormont x7, MORMONT x1
+  targaryen          targaryen x16, Targaryen x8
+  castelblack        castelblack x16, CASTELBLACK x4, Castel Black x3
+  kingslanding       King's Landing x12, kingslanding x8, KINGSLANDING x2
+  winterfell         winterfell x14, Winterfell x6, WINTERFELL x1
+  smallcouncil       Small Council x14, small council x1, SMALL COUNCIL x1, small_council x1, smallcouncil x1
+  khal               khal x16, Khal x1
+  braavos            braavos x13, BRAAVOS x1, Braavos x1
+  jon                jon x13, Jon x2
+  snow               snow x13, Snow x2
+  robb               robb x12, Robb x2
+  drogo              drogo x13, Drogo x1
+  arryn              Arryn x8, arryn x6
+  viserys            viserys x12, Viserys x1
+  jorah              jorah x12, Jorah x1
+  arya               arya x9, Arya x3
+  tywin              tywin x10, Tywin x2
+  jaime              jaime x10, Jaime x2
+  tyron              tyron x9, Tyron x2
+  jeor               jeor x8, Jeor x2
+  lanister           Lanister x9, lanister x1
+  joffrey            joffrey x7, Joffrey x2
+  cersei             cersei x7, Cersei x2
+  stannis            stannis x7, Stannis x2
+  varys              varys x7, Varys x2
+  eddard             eddard x6, Eddard x2
+  samwell            samwell x6, Samwell x2
+  tarly              tarly x6, Tarly x2
+  renly              renly x6, Renly x2
+  dragonstone        DragonStone x4, dragonstone x2, DRAGONSTONE x1, Dragonstone x1
+  nightwatch         Night Watch x6, NIGHT WATCH x1
+  robert             robert x5, Robert x2
+  kingsguard         KingsGuard x3, KINGSGUARD x2, kingsguard x2
+  lysa               lysa x5, Lysa x2
+  catelyn            catelyn x4, Catelyn x2
+  brandon            brandon x4, Brandon x2
+  petyer             petyer x4, Petyer x2
+  sansa              sansa x3, Sansa x2
+  baelish            baelish x3, Baelish x2
+  maester            maester x3, Maester x2
+  pycelle            pycelle x3, Pycelle x2
+  dothraki           Dothraki x4, DOTHRAKI x1
+  rickon             rickon x2, Rickon x2
+  dracarys           dracarys x3, Dracarys x1
+  casterlyrock       casterlyrock x3, Casterly Rock x1
+  robin              Robin x2, robin x1
+  starks             STARKS x1, starks x1
+
+Structural case patterns that a rename engine must handle (see design: lower / UPPER NetBIOS / Capitalized / DN form / JSON-escaped):
+  - NetBIOS prefix in 3 casings: "north\\" (config.json:36-41,97-102,...), "NORTH\\" (133,142-148,151,156,165), "North" (DN CN=Users,DC=North,... 403-415,428-500) and "sevenkingdoms\\" lowercase, "SEVENKINGDOMS" only as NetBIOS value (541) and in README; "ESSOS\\" uppercase in SQL logins (147? essos 222-234) and "essos\\" lowercase in local_groups (179-183).
+  - DN form: DC=sevenkingdoms,DC=local / DC=north,... (lowercase) and DC=North,DC=sevenkingdoms,DC=local (capital N) in the same file; DC=essos,DC=local.
+  - Same user in 3 forms: user key lower-case, display "Arya Stark" Capitalised, surname field "Stark"/"targaryen", NT form NORTH\\arya.stark.
+  - Host names: lower in hostnames, UPPER in SQL linked server names (BRAAVOS, CASTELBLACK), Capitalised "Braavos" in ca_server, mixed "Castel Black" (city).
+  - Group name case: config uses Stark/Mormont, README STARK(S)/MORMONT; KingsGuard vs kingsguard vs KINGSGUARD; Dothraki/DOTHRAKI; Night Watch/NIGHT WATCH.
+  - Spelling variants / typos present in tree: Lanister(9 cfg lines)/LANISTER, Darnerys, Petyer (as in baelish first name; real name Petyr), jaimie (acl id), stanis (acl ids), acrrosdom, Meren, Bravos, bravoos, meeren, castelrock, Wintefell, missande, samwel/tarlly, TARGERYEN, AccorsTheNarrowSea, thewallserver, castelblack.essos.local (README, wrong domain).
+  - Lab-id case: GOAD x60 / goad x9 / Goad? (no); "GOAD-Light","GOAD-Mini" lab ids.
+
+====================================================================================================
+18. OUT OF SCOPE / OTHER LABS (found under ansible/ but NOT GoT or GOAD-lab specific)
+====================================================================================================
+  DRACARYS lab (GLPI): ansible/roles/linux/glpi/defaults/main.yml:14 basedn "DC=balerion,DC=dracarys,DC=lab", :15 rootdn "sunfyre@balerion.dracarys.lab" ; tasks/main.yml:163 "noreply@dracarys.lab" ; ansible/glpi.yml:37 rootdn CN=sunfyre ; the word "Dracarys" there is a domain/lab name, not our config.json password. Tokens balerion, sunfyre, dracarys.lab -> leave untouched (other lab; not renamed). NOTE token "dracarys" collides with the themed password Dracarys (config.json:371) - the leftover scan must not flag glpi hits (allow-list ansible/roles/linux/glpi, ansible/glpi.yml).
+  SCCM lab: ansible/roles/sccm/**: myad.lab example comment (sccm_boundary_group.ps1:8 sccmserver.myad.lab), goatee.lab (twice, in ansible/sccm-*.yml) - other lab, ignore.
+  Third-party module Build-ADCS.ps1 / ADCSTemplate (duplicated in roles/adcs_templates and roles/vulns/adcs_templates): false-positive substring hits only.
+  sysmonconfig-export.xml (roles/logs_windows and extensions/elk/.../logs_windows, 472 false-positive "targ(et)" each) - no themed content.
+  Words that look themed but are not: "reach" (foreach, unreachable), "ned" (defined/joined), "jon"/"snow"/"robin" in unrelated code (none found in ansible), "north" in "northern" none, "vale" none outside OU Vale, "targ" = target.
+  ansible/ shared-role themed hits that Task 3 must parameterise (all GOAD-only strings in shared roles): 
+      roles/settings/gpo_remove/files/remove-gpo.ps1  (StarkWallpaper x6 names, OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local x2; 8 stark + 2 sevenkingdoms + 2 north hits)
+      roles/settings/gpo_remove/tasks/main.yml:1 (task name text)
+      roles/mssql/tasks/main.yml:80,82 (commented SPN/delegation examples with castelblack/winterfell/sevenkingdoms/north)
+      roles/parent_child_dns/tasks/main.yml:16 (commented Add-DnsServerZoneDelegation with sevenkingdoms/north/winterfell)
+      roles/acl/tasks/main.yml:30 (comment, CN=Extended-Rights ...,DC=essos,DC=local)
+      roles/linux/proxy_server/defaults/main.yml:3 proxy_fqdn: "proxy.sevenkingdoms.local"  (live default)
+      roles/iis/files/index.html:5 "GOAD SAMPLE PAGE" ; roles/mssql/defaults/main.yml:1 "# GOAD / NHA" ; roles/settings/copy_files (GOAD.png, starks.jpg) ; requirements*.yml (commented goad.windows)
+  Roles that read names from config.json at runtime (nothing to rename in the role): ad, acl, adcs (derives {{netbios}}-CA), gmsa, laps, trusts, vulns/*, localusers, linux/guacamole_create_connections.
+  ansible playbooks/templates with NO themed literals: all ansible/*.yml except glpi.yml (DRACARYS); data from lab config only.
+
+====================================================================================================
+19. DUPLICATE/CROSS-LINKED STRINGS THAT MUST BE KEPT CONSISTENT (informational)
+====================================================================================================
+  Same host name in: config.json hostname, SPNs, linked servers data_src, TERMSRV key, bot_rdp.ps1, delegation scripts, ACL computer accounts, ca_server, gMSA host names, README.
+  MSSQL sa/remote_password cross-link: srv02.sa_password == srv03 linked remote_password; srv03.sa_password == srv02 linked remote_password (config.json:140,165,221,234).
+  eyrie spelling: config.json:469 HTTP/eyrie.north... (SPN host "eyrie") vs extensions/exchange hostname "the-eyrie" - different strings.
+  Exchange bot user sevenkingdoms\\lysa.arryn/rob1nIsMyHeart repeated in 3 files (config + 2 scripts); exchange extension adds group Arryn + OU Vale to sevenkingdoms.local (adds to the root domain; OU Vale is also defined in ad/GOAD config.json:547).
