@@ -13,11 +13,11 @@
   ],
   "users": [
     {"old": "alice.doe", "old_given": "Alice", "old_surname": "Doe",
-     "new_given": "Anna", "new_surname": "Keller", "new": "anna.keller"},
+     "new_given": "Anna", "new_surname": "Keller", "new": "annak"},
     {"old": "bob.doe", "old_given": "Bob", "old_surname": "Doe",
-     "new_given": "Ben", "new_surname": "Weber", "new": "ben.weber"},
+     "new_given": "Ben", "new_surname": "Weber", "new": "benw"},
     {"old": "carol.doee", "old_given": "Carol", "old_surname": "Doee",
-     "new_given": "Clara", "new_surname": "Fischer", "new": "clara.fischer"}
+     "new_given": "Clara", "new_surname": "Fischer", "new": "claraf"}
   ],
   "groups": [
     {"old": "Doe Family", "new": "Finance Team"}

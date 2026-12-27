@@ -26,7 +26,7 @@ from pathlib import Path
 DEFAULT_TEXT_EXTS = {
     "", ".json", ".ps1", ".psm1", ".psd1", ".tf", ".tfvars", ".yml", ".yaml", ".ini", ".cfg",
     ".html", ".htm", ".txt", ".md", ".conf", ".j2", ".sh", ".py", ".xml", ".csv", ".bat",
-    ".cmd", ".inf", ".vbs", ".toml", ".pkr.hcl", ".hcl", ".sql", ".aspx", ".config", ".rb",
+    ".cmd", ".inf", ".vbs", ".toml", ".hcl", ".sql", ".aspx", ".config", ".rb",
     ".pp", ".service", ".env", ".vars", ".tpl", ".ldif", ".reg",
 }
 SKIP_DIRS = {".git"}
@@ -388,6 +388,7 @@ def _validate_map(obj) -> dict:
         if not isinstance(entries, list):
             raise ValueError(f"{sec}: must be a list of objects with old/new")
         allowed = _SECTION_FIELDS.get(sec, _BASE_FIELDS)
+        new_seen: dict[str, str] = {}
         for i, e in enumerate(entries):
             where = f"{sec}[{i}]"
             if not isinstance(e, dict):
@@ -410,8 +411,19 @@ def _validate_map(obj) -> dict:
                 missing = [f for f in _USER_REQUIRED if not e.get(f)]
                 if missing:
                     raise ValueError(f"{where}: missing {missing}")
+            if sec == "users":
+                want = e["new_given"].lower() + e["new_surname"][0].lower()
+                if e["new"] != want:
+                    raise ValueError(
+                        f"{where}: new sAMAccountName {e['new']!r} must be lowercase first name + "
+                        f"first letter of family name ({want!r})")
             if not keep and not e.get("new"):
                 raise ValueError(f"{where}: missing 'new'")
+            if not keep:
+                if e["new"] in new_seen:
+                    raise ValueError(
+                        f"duplicate new value {e['new']!r} in {where} (already used by {new_seen[e['new']]})")
+                new_seen[e["new"]] = where
             if old in seen:
                 raise ValueError(f"duplicate old key {old!r} in {where} (already in {seen[old]})")
             seen[old] = where
@@ -466,6 +478,9 @@ def main(argv=None) -> int:
     full = load_map_full(Path(a.map))
     mapping = load_map(Path(a.map))
     dst_p = Path(a.dst)
+    if dst_p.exists() and not dst_p.is_dir():
+        print(f"ERROR: {dst_p} exists and is not a directory")
+        return 2
     if dst_p.exists() and any(dst_p.iterdir()) and not a.force:
         print(f"ERROR: {dst_p} exists and is not empty; pass --force to write into it")
         return 2

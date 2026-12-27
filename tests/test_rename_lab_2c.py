@@ -54,7 +54,7 @@ def run_cli(tmp_path, src, extra=(), dst_name="out"):
 def test_load_fixture_pairs():
     pairs = dict(rl.load_map(FIXTURE))
     assert pairs["corp.local"] == "example.net"
-    assert pairs["alice.doe"] == "anna.keller"
+    assert pairs["alice.doe"] == "annak"
     assert pairs["doe_svc"] == "app_svc"
     assert pairs["Sw0rdfish"] == "Passw0rd1"
     assert "sql_svc" not in pairs  # decision keep -> no pair
@@ -114,16 +114,16 @@ def test_rewrite_user_records_per_user():
     users = rl.load_map_full(FIXTURE)["users"]
     out = rl.rewrite_user_records(json.loads(json.dumps(CONFIG)), users)
     u = out["lab"]["domains"]["corp.local"]["users"]
-    assert list(u) == ["anna.keller", "ben.weber", "clara.fischer"]  # order kept
-    assert (u["anna.keller"]["firstname"], u["anna.keller"]["surname"]) == ("Anna", "Keller")
-    assert (u["ben.weber"]["firstname"], u["ben.weber"]["surname"]) == ("Ben", "Weber")
-    assert (u["clara.fischer"]["firstname"], u["clara.fischer"]["surname"]) == ("Clara", "Fischer")
-    assert u["anna.keller"]["description"] == "Anna Keller"
-    assert u["ben.weber"]["description"] == "Ben Weber (admin)"
-    assert u["clara.fischer"]["display_name"] == "Clara Fischer"
-    assert u["anna.keller"]["sAMAccountName"] == "anna.keller"
-    assert u["ben.weber"]["username"] == "ben.weber"
-    assert u["clara.fischer"]["city"] == "Oldtown"  # cities are left to the global map
+    assert list(u) == ["annak", "benw", "claraf"]  # order kept
+    assert (u["annak"]["firstname"], u["annak"]["surname"]) == ("Anna", "Keller")
+    assert (u["benw"]["firstname"], u["benw"]["surname"]) == ("Ben", "Weber")
+    assert (u["claraf"]["firstname"], u["claraf"]["surname"]) == ("Clara", "Fischer")
+    assert u["annak"]["description"] == "Anna Keller"
+    assert u["benw"]["description"] == "Ben Weber (admin)"
+    assert u["claraf"]["display_name"] == "Clara Fischer"
+    assert u["annak"]["sAMAccountName"] == "annak"
+    assert u["benw"]["username"] == "benw"
+    assert u["claraf"]["city"] == "Oldtown"  # cities are left to the global map
 
 
 def test_rename_tree_applies_user_pass_to_lab_config(tmp_path):
@@ -138,7 +138,7 @@ def test_rename_tree_applies_user_pass_to_lab_config(tmp_path):
     cfg = json.loads(out)
     u = cfg["lab"]["domains"]["example.net"]["users"]
     assert {x["surname"] for x in u.values()} == {"Keller", "Weber", "Fischer"}
-    assert u["clara.fischer"]["city"] == "Berlin"
+    assert u["claraf"]["city"] == "Berlin"
 
 
 def test_user_pass_only_for_data_config(tmp_path):
@@ -161,7 +161,7 @@ def test_cli_user_config_flag(tmp_path):
          "--src", str(src), "--dst", str(dst), "--user-config", "lab.json"],
         capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "clara.fischer" in (dst / "lab.json").read_text()
+    assert "claraf" in (dst / "lab.json").read_text()
 
 
 # ---- dst safety -------------------------------------------------------------
@@ -224,7 +224,7 @@ def test_utf16_scanned_for_leftovers(tmp_path):
 def test_gen_rename_md_fixture():
     md = g.render(json.loads(FIXTURE.read_text()))
     assert "## Domains" in md and "| `corp.local` | `example.net` |" in md
-    assert "## Users" in md and "| `alice.doe` | `anna.keller` |" in md
+    assert "## Users" in md and "| `alice.doe` | `annak` |" in md
     assert "Alice Doe" in md and "Anna Keller" in md
     assert "## Service accounts" in md and "| `sql_svc` | keep |" in md
     assert "| `Sw0rdfish` | `Passw0rd1` | themed password |" in md
@@ -240,3 +240,37 @@ def test_gen_rename_md_cli(tmp_path):
         capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert out.read_text(encoding="utf-8").startswith("# ")
+
+
+def _user(old, given, sn, new_given, new_sn, new):
+    return {"old": old, "old_given": given, "old_surname": sn,
+            "new_given": new_given, "new_surname": new_sn, "new": new}
+
+
+def test_user_sam_rule_enforced(tmp_path):
+    ok = _user("a.b", "A", "B", "Anna", "Keller", "annak")
+    rl.load_map(write_map(tmp_path, {"users": [ok]}))
+    bad = _user("a.b", "A", "B", "Anna", "Keller", "anna.keller")
+    with pytest.raises(ValueError, match="first letter of family name"):
+        rl.load_map(write_map(tmp_path, {"users": [bad]}))
+
+
+def test_duplicate_new_sam_rejected(tmp_path):
+    u = [_user("a.b", "A", "B", "Anna", "Keller", "annak"),
+         _user("c.d", "C", "D", "Anna", "Koch", "annak")]
+    with pytest.raises(ValueError, match="duplicate new"):
+        rl.load_map(write_map(tmp_path, {"users": u}))
+
+
+def test_duplicate_new_within_section_rejected(tmp_path):
+    with pytest.raises(ValueError, match="duplicate new"):
+        rl.load_map(write_map(tmp_path, {"hosts": [{"old": "a", "new": "x"}, {"old": "b", "new": "x"}]}))
+
+
+def test_cli_dst_is_file(tmp_path):
+    src = tmp_path / "s"
+    src.mkdir()
+    (tmp_path / "out").write_text("i am a file")
+    dst, r = run_cli(tmp_path, src)
+    assert r.returncode == 2
+    assert "not a directory" in r.stdout
