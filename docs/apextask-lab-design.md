@@ -126,6 +126,11 @@ The user reviews the generated `RENAME-MAP.md` before the rename is applied to t
 - `terraform validate` on the Azure provider output if terraform is available.
 - A dry-run of goad's lab loader (`goad.py` listing the lab and extension) if it works offline.
 
+## User decisions after plan approval
+- **sAMAccountName convention (user):** first name + first letter of the family name, lowercase (e.g. `emma.keller` -> `emmak`, `william.hayes` -> `williamh`). The unique family name is kept in the `surname`/display name; the `first.last` forms in the user tables above are the identity (given name + surname), and the account name derives from it by this rule. Passwords equal to the old username become the new sAMAccountName. The builder verifies all sAMAccountNames are unique and <= 20 chars, and `kevin.walsh` (local) follows the same rule (`kevinw`).
+- **City/location values** (e.g. `city` fields): real European cities (London, Paris, Berlin, Madrid, Rome, Vienna, ...), one per former location, all distinct.
+- Task 2 is split into 2a (inventory), 2b (map), 2c (generator + strict loader) after the first attempt was stopped by a safety check.
+
 ## Calls made after the builder review (mine; flagged for the user)
 1. **Shared roles under `ansible/`** (e.g. `settings/gpo_remove/files/remove-gpo.ps1` hardcodes `OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local` and `StarkWallpaper`): may be edited only to make GOAD-specific strings variable-driven with defaults equal to today's GOAD values, so plain GOAD keeps working. The leftover scan covers these roles too.
 2. **Themed passwords** (`BurnThemAll!`, `GoldCrown`, `Dracarys`, `sa_P@ssw0rd!Ess0s`...): replaced with non-themed values of equivalent crackability, including copies in cross-linked MSSQL config. Every change is recorded in `RENAME-MAP.md`.
