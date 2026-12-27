@@ -1,0 +1,11 @@
+{
+    "name": "apextask-guacamole",
+    "description": "Add guacamole to quickly connect to lab",
+    "machines": [
+        "guacamole"
+    ],
+    "compatibility": [
+        "APEXTASK"
+    ],
+    "impact": "none"
+}

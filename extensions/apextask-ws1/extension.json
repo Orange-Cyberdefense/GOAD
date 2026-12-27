@@ -1,0 +1,11 @@
+{
+    "name": "apextask-ws1",
+    "description": "Add an hardened workstation into the lab",
+    "machines": [
+        "ws01 (apextask-ws1.apextask.net)"
+    ],
+    "compatibility": [
+        "APEXTASK"
+    ],
+    "impact": "aws doesn't provide windows10 ami. you can still install ws01 with aws but a windows server 2019 will be used instead"
+}

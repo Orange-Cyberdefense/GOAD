@@ -1,0 +1,60 @@
+{
+    "lab_extension": {
+        "hosts": {
+            "srv01": {
+                "hostname": "apextask-exch1",
+                "type": "server",
+                "local_admin_password": "FP.xh5Fk9Z1c",
+                "domain": "apextask.net",
+                "path": "DC=apextask,DC=net",
+                "local_groups": {
+                    "Administrators": [
+                        "apextask\\laura.bishop"
+                    ],
+                    "Remote Desktop Users": [
+                        "apextask\\Vendor Management"
+                    ]
+                }
+            }
+        },
+        "domains": {
+            "apextask.net": {
+                "organisation_units": {},
+                "groups": {
+                    "universal": {},
+                    "global": {
+                        "Vendor Management": {
+                            "managed_by": "laura.bishop",
+                            "path": "OU=Headquarters,DC=apextask,DC=net"
+                        }
+                    },
+                    "domainlocal": {}
+                },
+                "users": {
+                    "laura.bishop": {
+                        "firstname": "Laura",
+                        "surname": "Bishop",
+                        "password": "rob1nIsMyHeart",
+                        "city": "Vienna",
+                        "description": "Laura Bishop",
+                        "groups": [
+                            "Vendor Management"
+                        ],
+                        "path": "OU=Headquarters,DC=apextask,DC=net"
+                    },
+                    "roman.vogel": {
+                        "firstname": "Roman",
+                        "surname": "Vogel",
+                        "password": "mommy",
+                        "city": "Vienna",
+                        "description": "Roman Vogel",
+                        "groups": [
+                            "Vendor Management"
+                        ],
+                        "path": "OU=Headquarters,DC=apextask,DC=net"
+                    }
+                }
+            }
+        }
+    }
+}

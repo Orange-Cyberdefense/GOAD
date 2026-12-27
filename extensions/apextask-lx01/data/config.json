@@ -1,0 +1,20 @@
+{
+    "lab_extension" : {
+        "hosts" : {
+          "lx01" : {
+              "hostname" : "apextask-lx1", 
+              "type" : "server",
+              "os": "linux",
+              "local_admin_password": "HGLXP@ssw_rd$",
+              "domain" : "apextask.net", 
+              "path" : "DC=apextask,DC=net",
+              "local_groups" : {
+                  "sudoers" : ["Operations"],
+                  "ssh" : ["Finance", "Operations"]
+              },
+              "security": [""],
+              "security_vars": {}
+          }
+        }
+    }
+  }

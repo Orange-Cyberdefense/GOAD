@@ -1,0 +1,11 @@
+{
+    "name": "apextask-exchange",
+    "description": "Add an Exchange server to the APEXTASK lab",
+    "machines": [
+        "srv01 (apextask-exch1.apextask.net)"
+    ],
+    "compatibility": [
+        "APEXTASK"
+    ],
+    "impact": "Modify the ad schema and add a computer (warning the exchange machine is really heavy)"
+}

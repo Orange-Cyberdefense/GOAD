@@ -1,0 +1,11 @@
+{
+    "name": "apextask-elk",
+    "description": "Add an ELK to the current lab",
+    "machines": [
+        "elk"
+    ],
+    "compatibility": [
+        "APEXTASK"
+    ],
+    "impact": "add a linux machine and add a logbeat agent on all windows machine"
+}
