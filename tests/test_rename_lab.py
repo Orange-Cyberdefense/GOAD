@@ -192,16 +192,19 @@ def test_validate_json(tmp_path):
 
 def run_cli(tmp_path, src, extra=()):
     mp = tmp_path / "map.json"
+    def ents(pairs):
+        return [{"old": o, "new": n} for o, n in pairs]
+
     mp.write_text(
         json.dumps(
             {
-                "domains": dict(MAP[:2]),
-                "other": {
-                    "north": "emea",
-                    "kingslanding": "apextask-dc1",
-                    "jon.snow": "marco.rossi",
-                    "sevenkingdoms": "apextask",
-                },
+                "domains": ents(MAP[:2]),
+                "other": ents([
+                    ("north", "emea"),
+                    ("kingslanding", "apextask-dc1"),
+                    ("jon.snow", "marco.rossi"),
+                    ("sevenkingdoms", "apextask"),
+                ]),
             }
         )
     )

@@ -1,0 +1,42 @@
+{
+  "domains": [
+    {"old": "corp.local", "new": "example.net", "note": "root domain"},
+    {"old": "emea.corp.local", "new": "eu.example.net"}
+  ],
+  "netbios": [
+    {"old": "CORP", "new": "EXAMPLE"},
+    {"old": "EMEA", "new": "EU"}
+  ],
+  "hosts": [
+    {"old": "dc1", "new": "hq-dc1"},
+    {"old": "fileserver", "new": "filesrv01"}
+  ],
+  "users": [
+    {"old": "alice.doe", "old_given": "Alice", "old_surname": "Doe",
+     "new_given": "Anna", "new_surname": "Keller", "new": "anna.keller"},
+    {"old": "bob.doe", "old_given": "Bob", "old_surname": "Doe",
+     "new_given": "Ben", "new_surname": "Weber", "new": "ben.weber"},
+    {"old": "carol.doee", "old_given": "Carol", "old_surname": "Doee",
+     "new_given": "Clara", "new_surname": "Fischer", "new": "clara.fischer"}
+  ],
+  "groups": [
+    {"old": "Doe Family", "new": "Finance Team"}
+  ],
+  "ous": [
+    {"old": "Castle", "new": "Headquarters"}
+  ],
+  "cities": [
+    {"old": "Oldtown", "new": "Berlin"}
+  ],
+  "service_accounts": [
+    {"old": "sql_svc", "decision": "keep"},
+    {"old": "doe_svc", "decision": "rename", "new": "app_svc"}
+  ],
+  "passwords": [
+    {"old": "Sw0rdfish", "new": "Passw0rd1", "reason": "themed password"}
+  ],
+  "other": [
+    {"old": "fileservr", "new": "filesrv1o", "reason": "deliberately misspelled host for name-poisoning exercise"}
+  ],
+  "allow_leftovers": ["docs/*", "keep corp.local here"]
+}

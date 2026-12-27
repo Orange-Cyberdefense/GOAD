@@ -7,8 +7,8 @@ rename_tree    copy a tree, rewriting text files and file/dir names
 scan_leftovers find remaining old keys in file contents, names and binaries
 validate_json  check every .json file parses
 
-CLI: rename_lab.py --map MAP --src SRC --dst DST [--allow-file FILE]
-The map is YAML (needs PyYAML) or JSON. Exit status is non-zero on leftover
+CLI: rename_lab.py --map MAP --src SRC --dst DST [--allow-file FILE] [--force]
+The map is a strict-schema JSON (or YAML with PyYAML) file; see load_map_full. Exit status is non-zero on leftover
 hits, invalid JSON in the output, or rename errors.
 """
 from __future__ import annotations
@@ -18,7 +18,6 @@ import fnmatch
 import json
 import os
 import re
-import shutil
 import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -122,21 +121,140 @@ class Hit:
     line: str
 
 
-def _decode(data: bytes):
+_BOMS = ((b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be"))
+
+
+def _decode_ex(data: bytes):
+    """Return (text, encoding) or None for binary. UTF-16 with BOM is text."""
+    for bom, enc in _BOMS:
+        if data.startswith(bom) and not data.startswith(b"\xff\xfe\x00\x00"):
+            try:
+                return data[2:].decode(enc), enc
+            except UnicodeDecodeError:
+                return None
     if b"\x00" in data:
         return None
     try:
-        return data.decode("utf-8")
+        return data.decode("utf-8"), "utf-8"
     except UnicodeDecodeError:
         return None
 
 
-def rename_tree(src: Path, dst: Path, mapping, text_exts: set[str]) -> Report:
+def _decode(data: bytes):
+    r = _decode_ex(data)
+    return None if r is None else r[0]
+
+
+def _encode(text: str, enc: str) -> bytes:
+    if enc == "utf-8":
+        return text.encode("utf-8")
+    bom = {e: b for b, e in _BOMS}[enc]
+    return bom + text.encode(enc)
+
+
+# --------------------------------------------------------------------------
+# JSON-aware per-user pass
+# --------------------------------------------------------------------------
+_SAM_FIELDS = {"samaccountname", "username", "user_name", "sam", "login", "user"}
+_NAME_FIELDS = {"description", "displayname", "display_name", "name", "fullname", "full_name", "cn"}
+
+
+def _rewrite_one_user(rec: dict, u: dict) -> dict:
+    old_given = rec.get("firstname", u["old_given"])
+    old_sn = rec.get("surname", u["old_surname"])
+    pairs = []
+    if isinstance(old_given, str) and isinstance(old_sn, str):
+        pairs.append((f"{old_given} {old_sn}", f"{u['new_given']} {u['new_surname']}"))
+    pairs.append((u["old_surname"], u["new_surname"]))
+    if isinstance(old_sn, str) and old_sn != u["old_surname"]:
+        pairs.append((old_sn, u["new_surname"]))
+    pairs.append((u["old_given"], u["new_given"]))
+    pairs = sorted({p for p in pairs if p[0]}, key=lambda p: -len(p[0]))
+    out = {}
+    for k, v in rec.items():
+        kl = k.lower()
+        if k == "firstname":
+            v = u["new_given"]
+        elif k == "surname":
+            v = u["new_surname"]
+        elif kl in _SAM_FIELDS and isinstance(v, str) and v.lower() == u["old"].lower():
+            v = u["new"]
+        elif kl in _NAME_FIELDS and isinstance(v, str):
+            for o, n in pairs:
+                v = re.sub(f"(?<![{_ALNUM}]){re.escape(o)}(?![{_ALNUM}])", lambda m, n=n: n, v)
+        out[k] = v
+    return out
+
+
+def rewrite_user_records(obj, users: list[dict]):
+    """Rewrite every `users` mapping in a parsed lab config, per user record.
+
+    Matches records by their (old) sAMAccountName key, renames the key, and sets
+    firstname/surname/sam-like/description/display fields from the user entry, so
+    a shared or misspelled surname is mapped per user rather than per token.
+    """
+    by_old = {u["old"].lower(): u for u in users}
+
+    def walk(node):
+        if isinstance(node, dict):
+            res = {}
+            for k, v in node.items():
+                if k == "users" and isinstance(v, dict):
+                    ud = {}
+                    for sam, rec in v.items():
+                        u = by_old.get(sam.lower()) if isinstance(rec, dict) else None
+                        if u:
+                            ud[u["new"]] = walk(_rewrite_one_user(rec, u))
+                        else:
+                            ud[sam] = walk(rec)
+                    res[k] = ud
+                else:
+                    res[k] = walk(v)
+            return res
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        return node
+
+    return walk(obj)
+
+
+def _rewrite_config_text(text: str, users: list[dict]) -> str:
+    stripped = text.lstrip("﻿")
+    bom = text[: len(text) - len(stripped)]
+    try:
+        obj = json.loads(stripped)
+    except ValueError:
+        return text  # invalid JSON is reported later by validate_json
+    new = rewrite_user_records(obj, users)
+    if new == obj:
+        return text
+    m = re.search(r"^( +|\t+)\S", stripped, re.M)
+    indent = m.group(1) if m else None
+    nl = "\r\n" if "\r\n" in stripped else "\n"
+    out = json.dumps(new, indent=indent, ensure_ascii=False)
+    if nl != "\n":
+        out = out.replace("\n", nl)
+    if stripped.endswith("\n"):
+        out += nl
+    return bom + out
+
+
+def _is_user_config(rel: Path, extra: set) -> bool:
+    return rel.as_posix() in extra or (rel.name == "config.json" and "data" in rel.parent.parts)
+
+
+def rename_tree(src: Path, dst: Path, mapping, text_exts: set[str], users=None,
+                user_config_files=()) -> Report:
+    """Copy src into dst (never deleting anything already in dst) with rewrites.
+
+    users: user entries (see load_map_full); when given, lab data/config.json
+    files (and any path in user_config_files, relative to src, posix) get the
+    JSON-aware per-user pass before the global map is applied.
+    """
     src, dst = Path(src).resolve(), Path(dst).resolve()
     if dst == src or src in dst.parents or dst in src.parents:
         raise ValueError("dst must be separate from src (not equal, inside, or a parent)")
-    if dst.exists():
-        shutil.rmtree(dst)
+    extra_cfg = {Path(p).as_posix() for p in user_config_files}
     text_exts = {e.lower() for e in text_exts}
     rep = Report()
     seen: dict[str, Path] = {}
@@ -160,14 +278,18 @@ def rename_tree(src: Path, dst: Path, mapping, text_exts: set[str]) -> Report:
             if new_name != name:
                 rep.renamed_paths.append((rel, target.relative_to(dst)))
             data = (Path(dirpath) / name).read_bytes()
-            text = _decode(data)
+            dec = _decode_ex(data)
+            text, enc = dec if dec else (None, None)
             ext = Path(name).suffix.lower()
             if text is None:
                 rep.binary_files.append(rel)
                 target.write_bytes(data)
             elif ext in text_exts:
-                new_text = apply_map(text, mapping)
-                target.write_bytes(new_text.encode("utf-8"))
+                new_text = text
+                if users and _is_user_config(rel, extra_cfg):
+                    new_text = _rewrite_config_text(new_text, users)
+                new_text = apply_map(new_text, mapping)
+                target.write_bytes(_encode(new_text, enc))
                 if new_text != text:
                     rep.changed_files.append(rel)
             else:
@@ -243,7 +365,64 @@ def validate_json(root: Path) -> list[str]:
 # --------------------------------------------------------------------------
 # map loading / CLI
 # --------------------------------------------------------------------------
-def load_map(path: Path) -> list[tuple[str, str]]:
+SECTIONS = ("domains", "netbios", "hosts", "users", "groups", "ous", "cities",
+            "service_accounts", "passwords", "other")
+TOP_KEYS = set(SECTIONS) | {"allow_leftovers"}
+_BASE_FIELDS = {"old", "new", "note", "reason"}
+_SECTION_FIELDS = {
+    "users": _BASE_FIELDS | {"old_given", "old_surname", "new_given", "new_surname"},
+    "service_accounts": _BASE_FIELDS | {"decision"},
+}
+_USER_REQUIRED = ("old", "new", "old_given", "old_surname", "new_given", "new_surname")
+
+
+def _validate_map(obj) -> dict:
+    if not isinstance(obj, dict):
+        raise ValueError("map must be an object")
+    unknown = set(obj) - TOP_KEYS
+    if unknown:
+        raise ValueError(f"unknown top-level keys: {sorted(unknown)}")
+    seen: dict[str, str] = {}
+    for sec in SECTIONS:
+        entries = obj.get(sec, [])
+        if not isinstance(entries, list):
+            raise ValueError(f"{sec}: must be a list of objects with old/new")
+        allowed = _SECTION_FIELDS.get(sec, _BASE_FIELDS)
+        for i, e in enumerate(entries):
+            where = f"{sec}[{i}]"
+            if not isinstance(e, dict):
+                raise ValueError(f"{where}: must be an object")
+            bad = set(e) - allowed
+            if bad:
+                raise ValueError(f"{where}: unknown field(s) {sorted(bad)}")
+            if any(not isinstance(v, str) for v in e.values()):
+                raise ValueError(f"{where}: all fields must be strings")
+            old = e.get("old")
+            if not old:
+                raise ValueError(f"{where}: missing 'old'")
+            keep = False
+            if sec == "service_accounts":
+                dec = e.get("decision")
+                if dec not in ("keep", "rename"):
+                    raise ValueError(f"{where}: decision must be 'keep' or 'rename'")
+                keep = dec == "keep"
+            if sec == "users":
+                missing = [f for f in _USER_REQUIRED if not e.get(f)]
+                if missing:
+                    raise ValueError(f"{where}: missing {missing}")
+            if not keep and not e.get("new"):
+                raise ValueError(f"{where}: missing 'new'")
+            if old in seen:
+                raise ValueError(f"duplicate old key {old!r} in {where} (already in {seen[old]})")
+            seen[old] = where
+    allow = obj.get("allow_leftovers", [])
+    if not isinstance(allow, list) or any(not isinstance(a, str) for a in allow):
+        raise ValueError("allow_leftovers: must be a list of strings")
+    return obj
+
+
+def load_map_full(path: Path) -> dict:
+    """Load and strictly validate a rename map (JSON, or YAML if PyYAML exists)."""
     raw = Path(path).read_text(encoding="utf-8")
     if Path(path).suffix.lower() in (".yml", ".yaml"):
         try:
@@ -253,37 +432,14 @@ def load_map(path: Path) -> list[tuple[str, str]]:
         obj = yaml.safe_load(raw)
     else:
         obj = json.loads(raw)
-    pairs: dict[str, str] = {}
+    return _validate_map(obj)
 
-    def put(o, n):
-        if not isinstance(o, str) or not isinstance(n, str):
-            return
-        if o in pairs and pairs[o] != n:
-            raise ValueError(f"conflicting mappings for {o!r}: {pairs[o]!r} / {n!r}")
-        pairs[o] = n
 
-    def walk(node):
-        if isinstance(node, dict):
-            for k, v in node.items():
-                if isinstance(v, str):
-                    put(k, v)
-                elif isinstance(v, dict) and isinstance(v.get("new"), str):
-                    if str(v.get("decision", v.get("action", ""))).lower() != "keep":
-                        put(k, v["new"])
-                else:
-                    walk(v)
-        elif isinstance(node, list):
-            for item in node:
-                if isinstance(item, dict):
-                    o = item.get("old", item.get("key"))
-                    if str(item.get("decision", item.get("action", ""))).lower() == "keep":
-                        continue
-                    put(o, item.get("new"))
-                elif isinstance(item, (list, tuple)) and len(item) == 2:
-                    put(item[0], item[1])
-
-    walk(obj)
-    return list(pairs.items())
+def load_map(path: Path) -> list[tuple[str, str]]:
+    """Return (old, new) pairs; service_accounts with decision keep produce none."""
+    obj = load_map_full(path)
+    return [(e["old"], e["new"]) for sec in SECTIONS for e in obj.get(sec, [])
+            if e.get("decision") != "keep"]
 
 
 def load_allow(path: Path | None) -> list[str]:
@@ -299,12 +455,23 @@ def main(argv=None) -> int:
     ap.add_argument("--src", required=True)
     ap.add_argument("--dst", required=True)
     ap.add_argument("--allow-file")
+    ap.add_argument("--force", action="store_true",
+                    help="write into a non-empty --dst (existing files are never deleted)")
+    ap.add_argument("--user-config", action="append", default=[],
+                    help="extra JSON file (path relative to --src) to get the per-user pass; "
+                         "lab data/config.json files are always handled")
     ap.add_argument("--text-ext", action="append", help="extra text extension (e.g. .foo)")
     a = ap.parse_args(argv)
 
+    full = load_map_full(Path(a.map))
     mapping = load_map(Path(a.map))
+    dst_p = Path(a.dst)
+    if dst_p.exists() and any(dst_p.iterdir()) and not a.force:
+        print(f"ERROR: {dst_p} exists and is not empty; pass --force to write into it")
+        return 2
     exts = set(DEFAULT_TEXT_EXTS) | {e.lower() for e in (a.text_ext or [])}
-    rep = rename_tree(Path(a.src), Path(a.dst), mapping, exts)
+    rep = rename_tree(Path(a.src), Path(a.dst), mapping, exts,
+                      users=full.get("users"), user_config_files=a.user_config)
     print(f"rewritten text files: {len(rep.changed_files)}; renamed paths: {len(rep.renamed_paths)}")
     for label, items in (("BINARY (copied unchanged, review by hand)", rep.binary_files),
                          ("UNPROCESSED text-like (extension not in text set, copied unchanged)", rep.unprocessed_files)):
@@ -321,7 +488,7 @@ def main(argv=None) -> int:
         print(f"ERROR: {e}")
         rc = rc or 1
     old_keys = [o for o, n in mapping if o != n]
-    hits = scan_leftovers(Path(a.dst), old_keys, load_allow(a.allow_file))
+    hits = scan_leftovers(Path(a.dst), old_keys, load_allow(a.allow_file) + full.get("allow_leftovers", []))
     for h in hits:
         print(f"LEFTOVER {h.path.as_posix()}:{h.line_no}: [{h.key}] {h.line.strip()[:160]}")
         rc = rc or 1
