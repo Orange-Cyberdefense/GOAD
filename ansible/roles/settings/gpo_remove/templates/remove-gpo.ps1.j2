@@ -1,0 +1,17 @@
+Remove-GPLink -Name "{{ gpo_wallpaper_name }}" -Target "{{ gpo_remove_ou_dn }}" -erroraction 'silentlycontinue'
+
+#if (!(Get-ItemPropertyValue -Path "HKCU:\Control Panel\Desktop\" -Name "Wallpaper")) { Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name Wallpaper -Value "c:\windows\web\wallpaper\windows\img0.jpg"  }
+#
+
+$gpo_exist=Get-GPO -Name "Remove-{{ gpo_wallpaper_name }}" -erroraction ignore
+if ($gpo_exist) {
+Remove-GPO -Name "Remove-{{ gpo_wallpaper_name }}"
+}
+
+New-GPO -Name "Remove-{{ gpo_wallpaper_name }}"-comment "Remove {{ gpo_wallpaper_name }}"
+New-GPLink -Name "Remove-{{ gpo_wallpaper_name }}" -Target "{{ gpo_remove_ou_dn }}"
+
+Set-GPPrefRegistryValue -Name "Remove-{{ gpo_wallpaper_name }}" -Context User -Action Delete -Key "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\System"
+
+Set-GPPrefRegistryValue -Name "Remove-{{ gpo_wallpaper_name }}" -Context User -Action Delete -Key "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows NT\CurrentVersion"
+

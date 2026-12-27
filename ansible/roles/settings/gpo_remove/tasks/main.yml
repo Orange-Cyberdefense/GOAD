@@ -1,2 +1,13 @@
-- name: Remove Group Policy Object "StarkWallpaper" to set back background image for North users
-  script: remove-gpo.ps1
+- name: Create directory for the GPO removal script
+  win_file:
+    path: C:\tmp
+    state: directory
+
+- name: Render GPO removal script
+  ansible.windows.win_template:
+    src: remove-gpo.ps1.j2
+    dest: C:\tmp\remove-gpo.ps1
+    newline_sequence: "\r\n"
+
+- name: Remove Group Policy Object "{{ gpo_wallpaper_name }}" to set back background image for North users
+  win_shell: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\tmp\remove-gpo.ps1

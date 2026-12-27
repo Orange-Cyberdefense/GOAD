@@ -50,8 +50,8 @@
     state: directory
 
 - name: default-website-index
-  win_copy:
-    src: files/index.html
+  ansible.windows.win_template:
+    src: index.html.j2
     dest: "C:\\inetpub\\wwwroot\\index.html"
 
 - name: Reboot if installing Web-Server feature requires it

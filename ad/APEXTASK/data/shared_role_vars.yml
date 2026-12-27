@@ -1,0 +1,15 @@
+# APEXTASK values for variables that shared roles under ansible/ expose.
+# Defaults in the roles equal the original GOAD values; these override them for the APEXTASK lab.
+# Not wired into goad.py (see docs/task-3 report): pass with e.g. ansible-playbook -e @ad/APEXTASK/data/shared_role_vars.yml
+# Values come from ad/APEXTASK/rename-map.json.
+
+# ansible/roles/settings/gpo_remove (GOAD: StarkWallpaper / OU=North,OU=kingdoms,DC=sevenkingdoms,DC=local)
+gpo_wallpaper_name: "EngineeringWallpaper"
+# The map has no entries for the OU names "North"/"kingdoms"; only the domain is mapped, so the domain root is used.
+gpo_remove_ou_dn: "DC=emea,DC=apextask,DC=net"
+
+# ansible/roles/linux/proxy_server (GOAD: proxy.sevenkingdoms.local)
+proxy_fqdn: "proxy.apextask.net"
+
+# ansible/roles/iis (GOAD: GOAD SAMPLE PAGE)
+iis_page_title: "APEXTASK SAMPLE PAGE"
