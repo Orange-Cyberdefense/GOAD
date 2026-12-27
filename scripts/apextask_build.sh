@@ -12,9 +12,12 @@
 #    generated placeholder is written);
 # 3. runs the leftover scan over ad/APEXTASK (map keys + map allow_leftovers;
 #    the mapping record files themselves are excluded) and the config
-#    consistency check.
-# Re-runnable: every run rebuilds the generated files from ad/GOAD.
-# ad/GOAD is only read.
+#    consistency check;
+# 4. rebuilds the APEXTASK extension copies extensions/apextask-* from the
+#    upstream extensions (scripts/apextask_build_extensions.sh: same engine and
+#    map, staged, gated by leftover scan and the extension-aware consistency check).
+# Re-runnable: every run rebuilds the generated files from ad/GOAD and extensions/.
+# ad/GOAD and the upstream extensions are only read.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -79,4 +82,7 @@ echo "== leftover scan of $LAB"
 "$PY" scripts/rename_lab.py --map "$MAP" --scan "$LAB" --allow-file "$(winpath "$ALLOW")"
 echo "== consistency check of $LAB"
 "$PY" scripts/check_lab_consistency.py "$LAB"
+
+# --- 4. extension copies (extensions/apextask-*) ---------------------------
+bash scripts/apextask_build_extensions.sh
 echo "== build OK"
