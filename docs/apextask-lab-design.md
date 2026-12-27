@@ -127,7 +127,7 @@ The user reviews the generated `RENAME-MAP.md` before the rename is applied to t
 - A dry-run of goad's lab loader (`goad.py` listing the lab and extension) if it works offline.
 
 ## User decisions after plan approval
-- **sAMAccountName convention (user):** first name + first letter of the family name, lowercase (e.g. `emma.keller` -> `emmak`, `william.hayes` -> `williamh`). The unique family name is kept in the `surname`/display name; the `first.last` forms in the user tables above are the identity (given name + surname), and the account name derives from it by this rule. Passwords equal to the old username become the new sAMAccountName. The builder verifies all sAMAccountNames are unique and <= 20 chars, and `kevin.walsh` (local) follows the same rule (`kevinw`).
+- **sAMAccountName convention (user, final):** `first.last` lowercase, exactly as in the user tables above (e.g. `emma.keller`). An earlier "first name + family initial" idea (`emmak`) was dropped by the user. Passwords equal to the old username become the new sAMAccountName. The builder verifies all sAMAccountNames and family names are unique and <= 20 chars; `kevin.walsh` (local) follows the same rule. Checked: 31 accounts, 0 duplicate accounts or surnames, longest account 16 chars.
 - **City/location values** (e.g. `city` fields): real European cities (London, Paris, Berlin, Madrid, Rome, Vienna, ...), one per former location, all distinct.
 - Task 2 is split into 2a (inventory), 2b (map), 2c (generator + strict loader) after the first attempt was stopped by a safety check.
 
