@@ -20,12 +20,19 @@ check_lab(lab_dir) -> list of error strings ([] means consistent). Checks:
 Service accounts come from --service-account, else from <lab>/rename-map.json
 (service_accounts: kept old names and renamed new names).
 
-CLI: check_lab_consistency.py LAB_DIR [--service-account NAME ...]
+Extension-aware mode (--extension EXT_DIR, repeatable): each extension's
+data/config.json `lab_extension` is merged into the lab config the way the
+extension playbooks do (combine(recursive=True)) and the merged config is
+checked; extension JSON must parse, and extension.json `machines` entries
+"key (hostname.domain)" must match the extension's hosts.
+
+CLI: check_lab_consistency.py LAB_DIR [--service-account NAME ...] [--extension EXT_DIR ...]
 Prints OK and exits 0, or prints ERROR lines and exits 1.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -312,25 +319,100 @@ def _service_accounts_from_map(lab: Path) -> set[str]:
     return out
 
 
-def check_lab(lab, service_accounts=None) -> list[str]:
-    lab = Path(lab)
-    errors = []
-    for p in sorted(lab.rglob("*.json")):
+def merge_recursive(base, over):
+    """Ansible combine(recursive=True): dicts merge key by key, anything else replaces."""
+    if not (isinstance(base, dict) and isinstance(over, dict)):
+        return copy.deepcopy(over)
+    out = copy.deepcopy(base)
+    for k, v in over.items():
+        out[k] = merge_recursive(out[k], v) if k in out else copy.deepcopy(v)
+    return out
+
+
+_MACHINE = re.compile(r"^\s*(\S+)(?:\s+\(([^)]*)\))?\s*$")
+
+
+def _json_errors(root: Path, label: str) -> list[str]:
+    errs = []
+    for p in sorted(root.rglob("*.json")):
         try:
             json.loads(p.read_text(encoding="utf-8-sig"))
         except (ValueError, UnicodeDecodeError) as e:
-            errors.append(f"{p.relative_to(lab).as_posix()}: invalid JSON: {e}")
+            errs.append(f"{label}{p.relative_to(root).as_posix()}: invalid JSON: {e}")
+    return errs
+
+
+def _load_extension(ext: Path):
+    """Return (errors, lab_extension dict or None, extension.json dict or None)."""
+    tag = f"extension {ext.name}: "
+    if not ext.is_dir():
+        return [f"{tag}directory {ext.as_posix()} not found"], None, None
+    errs = _json_errors(ext, f"extension {ext.name}/")
+    if errs:
+        return errs, None, None
+    labx = None
+    cfg_p = ext / "data" / "config.json"
+    if cfg_p.is_file():
+        obj = json.loads(cfg_p.read_text(encoding="utf-8-sig"))
+        labx = obj.get("lab_extension") if isinstance(obj, dict) else None
+        if not isinstance(labx, dict):
+            return [f"{tag}data/config.json has no 'lab_extension' object"], None, None
+    meta_p = ext / "extension.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8-sig")) if meta_p.is_file() else None
+    return [], labx, meta
+
+
+def _check_machines(ext_name: str, meta, labx, hosts: dict) -> list[str]:
+    """extension.json `machines` entries "key (hostname.domain)" must match the merged config."""
+    if not isinstance(meta, dict) or not labx or not (labx.get("hosts")):
+        return []  # machines of extensions without lab hosts (elk, wazuh...) are not in the config
+    errs = []
+    for entry in meta.get("machines") or []:
+        w = f"extension {ext_name}: extension.json machines entry {entry!r}"
+        m = _MACHINE.match(entry) if isinstance(entry, str) else None
+        if not m:
+            errs.append(f"{w}: unparseable")
+            continue
+        key, fqdn = m.group(1), m.group(2)
+        if key not in (labx.get("hosts") or {}):
+            errs.append(f"{w}: host key {key!r} is not a host of this extension's data/config.json")
+            continue
+        h = hosts.get(key) or {}
+        want = f"{h.get('hostname', '')}.{h.get('domain', '')}"
+        if fqdn is not None and fqdn.lower() != want.lower():
+            errs.append(f"{w}: says {fqdn!r} but the config gives {want!r}")
+    return errs
+
+
+def check_lab(lab, service_accounts=None, extensions=()) -> list[str]:
+    """Check lab_dir; with extensions (extension dirs), check the lab config with
+    each extension's data/config.json lab_extension merged in, as the extension
+    playbooks do (lab|combine(lab_extension, recursive=True))."""
+    lab = Path(lab)
+    errors = _json_errors(lab, "")
     cfg_p = lab / "data" / "config.json"
     if not cfg_p.is_file():
         return errors + [f"{cfg_p.relative_to(lab).as_posix()}: missing"]
     if any(e.startswith("data/config.json:") for e in errors):
         return errors
     cfg = json.loads(cfg_p.read_text(encoding="utf-8-sig"))
+    loaded = []
+    for ext in extensions:
+        ext = Path(ext)
+        errs, labx, meta = _load_extension(ext)
+        errors += errs
+        if errs:
+            continue
+        if labx:
+            cfg = {**cfg, "lab": merge_recursive(cfg.get("lab", {}), labx)}
+        loaded.append((ext.name, meta, labx))
     if service_accounts is None:
         service_accounts = _service_accounts_from_map(lab)
     c = _Checker(lab, cfg, set(service_accounts))
     c.check_hosts()
     c.check_domains()
+    for name, meta, labx in loaded:
+        errors += _check_machines(name, meta, labx, c.hosts)
     return errors + c.errors
 
 
@@ -339,8 +421,11 @@ def main(argv=None) -> int:
     ap.add_argument("lab")
     ap.add_argument("--service-account", action="append",
                     help="exempt from name rules (default: service_accounts of <lab>/rename-map.json)")
+    ap.add_argument("--extension", action="append", default=[], metavar="EXT_DIR",
+                    help="extension directory whose data/config.json lab_extension is merged into "
+                         "the lab config before checking (repeatable); extension.json machines are checked too")
     a = ap.parse_args(argv)
-    errs = check_lab(Path(a.lab), a.service_account)
+    errs = check_lab(Path(a.lab), a.service_account, extensions=[Path(e) for e in a.extension])
     for e in errs:
         print(f"ERROR: {e}")
     if errs:
