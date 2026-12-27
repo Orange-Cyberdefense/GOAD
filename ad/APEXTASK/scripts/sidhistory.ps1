@@ -1,0 +1,1 @@
+netdom trust apextask.net /d:apexjobs.net /enablesidhistory:yes

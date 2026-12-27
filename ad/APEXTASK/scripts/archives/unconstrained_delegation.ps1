@@ -1,0 +1,1 @@
+Get-ADComputer -Identity "apexjobs-ca" | Set-ADAccountControl -TrustedForDelegation $true

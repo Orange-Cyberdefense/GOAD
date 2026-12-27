@@ -1,0 +1,1 @@
+Set-ADUser -Identity "marco.rossi" -ServicePrincipalNames @{Add='HTTP/corpdocs-srv'}

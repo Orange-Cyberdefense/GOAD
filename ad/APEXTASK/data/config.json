@@ -1,0 +1,967 @@
+{
+    "lab": {
+        "hosts": {
+            "dc01": {
+                "hostname": "apextask-dc1",
+                "type": "dc",
+                "local_admin_password": "8dCT-DJjgScp",
+                "domain": "apextask.net",
+                "path": "DC=apextask,DC=net",
+                "local_groups": {
+                    "Administrators": [
+                        "apextask\\robert.mitchell",
+                        "apextask\\claire.dawson",
+                        "apextask\\Platform Admins"
+                    ],
+                    "Remote Desktop Users": [
+                        "apextask\\Executive Committee",
+                        "apextask\\Operations"
+                    ]
+                },
+                "scripts": [
+                    "sidhistory.ps1"
+                ],
+                "vulns": [
+                    "disable_firewall",
+                    "adcs_esc10_case1",
+                    "adcs_esc10_case2"
+                ],
+                "security": [
+                    "account_is_sensitive"
+                ],
+                "security_vars": {
+                    "account_is_sensitive": {
+                        "ryan": {
+                            "account": "ryan.cooper"
+                        }
+                    }
+                }
+            },
+            "dc02": {
+                "hostname": "emea-dc1",
+                "type": "dc",
+                "local_admin_password": "NgtI75cKV+Pu",
+                "domain": "emea.apextask.net",
+                "path": "DC=emea,DC=apextask,DC=net",
+                "local_groups": {
+                    "Administrators": [
+                        "emea\\hans.schneider",
+                        "emea\\greta.fischer",
+                        "emea\\lukas.weber"
+                    ],
+                    "Remote Desktop Users": [
+                        "emea\\Engineering"
+                    ]
+                },
+                "scripts": [
+                    "asrep_roasting.ps1",
+                    "constrained_delegation_use_any.ps1",
+                    "constrained_delegation_kerb_only.ps1",
+                    "ntlm_relay.ps1",
+                    "responder.ps1",
+                    "gpo_abuse.ps1",
+                    "rdp_scheduler.ps1"
+                ],
+                "vulns": [
+                    "disable_firewall",
+                    "directory",
+                    "credentials",
+                    "autologon",
+                    "files",
+                    "enable_llmnr",
+                    "enable_nbt-ns",
+                    "shares"
+                ],
+                "vulns_vars": {
+                    "directory": {
+                        "setup": "c:\\setup"
+                    },
+                    "credentials": {
+                        "TERMSRV/emea-sql1": {
+                            "username": "emea\\lukas.weber",
+                            "secret": "sexywolfy",
+                            "runas": "emea\\lukas.weber",
+                            "runas_password": "sexywolfy"
+                        }
+                    },
+                    "autologon": {
+                        "lukas.weber": {
+                            "username": "emea\\lukas.weber",
+                            "password": "sexywolfy"
+                        }
+                    },
+                    "files": {
+                        "rdp": {
+                            "src": "dc02/bot_rdp.ps1",
+                            "dest": "c:\\setup\\bot_rdp.ps1"
+                        },
+                        "sysvol_fake_script": {
+                            "src": "dc02/sysvol_scripts/script.ps1",
+                            "dest": "C:\\Windows\\SYSVOL\\domain\\scripts\\script.ps1"
+                        },
+                        "sysvol_secret": {
+                            "src": "dc02/sysvol_scripts/secret.ps1",
+                            "dest": "C:\\Windows\\SYSVOL\\domain\\scripts\\secret.ps1"
+                        }
+                    }
+                }
+            },
+            "srv02": {
+                "hostname": "emea-sql1",
+                "type": "server",
+                "local_admin_password": "NgtI75cKV+Pu",
+                "domain": "emea.apextask.net",
+                "path": "DC=emea,DC=apextask,DC=net",
+                "use_laps": false,
+                "local_groups": {
+                    "Administrators": [
+                        "emea\\jens.richter"
+                    ],
+                    "Remote Desktop Users": [
+                        "emea\\Field Operations",
+                        "emea\\Site Reliability",
+                        "emea\\Engineering"
+                    ]
+                },
+                "scripts": [],
+                "vulns": [
+                    "directory",
+                    "disable_firewall",
+                    "openshares",
+                    "files",
+                    "permissions"
+                ],
+                "vulns_vars": {
+                    "directory": {
+                        "shares": "C:\\shares",
+                        "all": "C:\\shares\\all"
+                    },
+                    "files": {
+                        "website": {
+                            "src": "srv02/wwwroot",
+                            "dest": "C:\\inetpub\\"
+                        },
+                        "letter_in_shares": {
+                            "src": "srv02/all/welcome_note.txt",
+                            "dest": "C:\\shares\\all\\welcome_note.txt"
+                        }
+                    },
+                    "permissions": {
+                        "IIS_IUSRS_upload": {
+                            "path": "C:\\inetpub\\wwwroot\\upload",
+                            "user": "IIS_IUSRS",
+                            "rights": "FullControl"
+                        }
+                    },
+                    "shares": {
+                        "corpdocs": {
+                            "path": "C:\\corpdocs",
+                            "list": "yes",
+                            "full": "EMEA\\Engineering",
+                            "change": "EMEA\\marco.rossi,EMEA\\samuel.bauer",
+                            "read": "Users"
+                        }
+                    }
+                },
+                "mssql": {
+                    "sa_password": "Sup1_sa_P@ssw0rd!",
+                    "svcaccount": "sql_svc",
+                    "sysadmins": [
+                        "EMEA\\marco.rossi"
+                    ],
+                    "executeaslogin": {
+                        "EMEA\\samuel.bauer": "sa",
+                        "EMEA\\felix.becker": "EMEA\\marco.rossi"
+                    },
+                    "executeasuser": {
+                        "emma_master_dbo": {
+                            "user": "EMEA\\emma.keller",
+                            "db": "master",
+                            "impersonate": "dbo"
+                        },
+                        "emma_dbms_dbo": {
+                            "user": "EMEA\\emma.keller",
+                            "db": "msdb",
+                            "impersonate": "dbo"
+                        }
+                    },
+                    "linked_servers": {
+                        "APEXJOBS-CA1": {
+                            "data_src": "apexjobs-ca1.apexjobs.net",
+                            "users_mapping": [
+                                {
+                                    "local_login": "EMEA\\marco.rossi",
+                                    "remote_login": "sa",
+                                    "remote_password": "sa_P@ssw0rd!Ess0s"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "dc03": {
+                "hostname": "apexjobs-dc1",
+                "type": "dc",
+                "local_admin_password": "Ufe-bVXSx9rk",
+                "domain": "apexjobs.net",
+                "path": "DC=apexjobs,DC=net",
+                "local_groups": {
+                    "Administrators": [
+                        "apexjobs\\diana.moreau",
+                        "apexjobs\\Executive Leadership"
+                    ],
+                    "Remote Desktop Users": [
+                        "apexjobs\\Consulting"
+                    ]
+                },
+                "scripts": [
+                    "asrep_roasting2.ps1"
+                ],
+                "vulns": [
+                    "ntlmdowngrade",
+                    "disable_firewall",
+                    "adcs_esc7",
+                    "adcs_esc13",
+                    "adcs_esc15"
+                ],
+                "vulns_vars": {
+                    "adcs_esc7": {
+                        "victor": {
+                            "ca_manager": "apexjobs\\victor.laurent"
+                        }
+                    },
+                    "adcs_esc13": {
+                        "esc13": {
+                            "adcs_esc13_group": "Executive Leadership",
+                            "adcs_esc13_template": "ESC13"
+                        }
+                    }
+                }
+            },
+            "srv03": {
+                "hostname": "apexjobs-ca1",
+                "type": "server",
+                "local_admin_password": "978i2pF43UJ-",
+                "domain": "apexjobs.net",
+                "path": "DC=apexjobs,DC=net",
+                "use_laps": true,
+                "local_groups": {
+                    "Administrators": [
+                        "apexjobs\\klaus.brandt"
+                    ]
+                },
+                "Remote Desktop Users": [
+                    "apexjobs\\Field Contractors"
+                ],
+                "scripts": [],
+                "vulns": [
+                    "openshares",
+                    "disable_firewall",
+                    "adcs_esc6",
+                    "adcs_esc11"
+                ],
+                "security": [
+                    "enable_run_as_ppl"
+                ],
+                "mssql": {
+                    "sa_password": "sa_P@ssw0rd!Ess0s",
+                    "svcaccount": "sql_svc",
+                    "sysadmins": [
+                        "APEXJOBS\\klaus.brandt"
+                    ],
+                    "executeaslogin": {
+                        "APEXJOBS\\joris.vandenberg": "sa"
+                    },
+                    "executeasuser": {},
+                    "linked_servers": {
+                        "EMEA-SQL1": {
+                            "data_src": "emea-sql1.emea.apextask.net",
+                            "users_mapping": [
+                                {
+                                    "local_login": "APEXJOBS\\klaus.brandt",
+                                    "remote_login": "sa",
+                                    "remote_password": "Sup1_sa_P@ssw0rd!"
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "domains": {
+            "apexjobs.net": {
+                "dc": "dc03",
+                "domain_password": "Ufe-bVXSx9rk",
+                "netbios_name": "APEXJOBS",
+                "ca_server": "Apexjobs-ca1",
+                "trust": "apextask.net",
+                "laps_path": "OU=Laps,DC=apexjobs,DC=net",
+                "organisation_units": {},
+                "laps_readers": [
+                    "joris.vandenberg",
+                    "Auditors"
+                ],
+                "groups": {
+                    "universal": {
+                        "Executive Leadership": {
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        }
+                    },
+                    "global": {
+                        "Consulting": {
+                            "managed_by": "victor.laurent",
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        },
+                        "Field Contractors": {
+                            "managed_by": "klaus.brandt",
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        },
+                        "Platform Services": {
+                            "managed_by": "Administrator",
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        },
+                        "Executive Protection": {
+                            "managed_by": "Administrator",
+                            "path": "CN=Users,DC=apexjobs,DC=net",
+                            "members": [
+                                "APEXJOBS\\Platform Services"
+                            ]
+                        },
+                        "Domain Admins": {
+                            "managed_by": "Administrator",
+                            "path": "CN=Users,DC=apexjobs,DC=net",
+                            "members": [
+                                "APEXJOBS\\Executive Protection"
+                            ]
+                        }
+                    },
+                    "domainlocal": {
+                        "Resource Share Users": {
+                            "managed_by": "diana.moreau",
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        },
+                        "Auditors": {
+                            "path": "CN=Users,DC=apexjobs,DC=net"
+                        }
+                    }
+                },
+                "multi_domain_groups_member": {
+                    "Resource Share Users": [
+                        "apextask.net\\thomas.grant",
+                        "apexjobs.net\\diana.moreau"
+                    ],
+                    "Auditors": [
+                        "apextask.net\\Executive Committee"
+                    ]
+                },
+                "gmsa": {
+                    "gmsa_account": {
+                        "gMSA_Name": "gmsaPlatform",
+                        "gMSA_FQDN": "gmsaPlatform.apexjobs.net",
+                        "gMSA_SPNs": [
+                            "HTTP/apexjobs-ca1",
+                            "HTTP/apexjobs-ca1.apexjobs.net"
+                        ],
+                        "gMSA_HostNames": [
+                            "apexjobs-ca1"
+                        ]
+                    }
+                },
+                "acls": {
+                    "GenericAll_klaus_victor": {
+                        "for": "klaus.brandt",
+                        "to": "victor.laurent",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_spy_joris": {
+                        "for": "Auditors",
+                        "to": "joris.vandenberg",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_klaus_esc4": {
+                        "for": "klaus.brandt",
+                        "to": "CN=ESC4,CN=Certificate Templates,CN=Public Key Services,CN=Services,CN=Configuration,DC=apexjobs,DC=net",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "WriteProperty_peter_domadmin": {
+                        "for": "victor.laurent",
+                        "to": "joris.vandenberg",
+                        "right": "WriteProperty",
+                        "inheritance": "All"
+                    },
+                    "GenericWrite_Resource Share Users_apexjobs-ca1": {
+                        "for": "Resource Share Users",
+                        "to": "apexjobs-ca1$",
+                        "right": "GenericWrite",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_mia.andersson_klaus": {
+                        "for": "mia.andersson",
+                        "to": "klaus.brandt",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_gmsaPlatform_brandt": {
+                        "for": "gmsaPlatform$",
+                        "to": "dragan.novak",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericWrite_mia.andersson_victor": {
+                        "for": "mia.andersson",
+                        "to": "victor.laurent",
+                        "right": "GenericWrite",
+                        "inheritance": "None"
+                    }
+                },
+                "users": {
+                    "diana.moreau": {
+                        "firstname": "Diana",
+                        "surname": "Moreau",
+                        "password": "BurnThemAll!",
+                        "city": "-",
+                        "description": "Diana Moreau",
+                        "groups": [
+                            "Consulting",
+                            "Domain Admins"
+                        ],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "victor.laurent": {
+                        "firstname": "Victor",
+                        "surname": "Laurent",
+                        "password": "GoldCrown",
+                        "city": "-",
+                        "description": "Victor Laurent",
+                        "groups": [
+                            "Consulting"
+                        ],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "klaus.brandt": {
+                        "firstname": "Klaus",
+                        "surname": "Brandt",
+                        "password": "horse",
+                        "city": "-",
+                        "description": "Klaus Brandt",
+                        "groups": [
+                            "Field Contractors"
+                        ],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "joris.vandenberg": {
+                        "firstname": "Joris",
+                        "surname": "Vandenberg",
+                        "password": "H0nnor!",
+                        "city": "-",
+                        "description": "Joris Vandenberg",
+                        "groups": [
+                            "Consulting"
+                        ],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "mia.andersson": {
+                        "firstname": "Mia",
+                        "surname": "Andersson",
+                        "password": "fr3edom",
+                        "city": "-",
+                        "description": "Mia Andersson",
+                        "groups": [],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "dragan.novak": {
+                        "firstname": "Dragan",
+                        "surname": "Novak",
+                        "password": "Dracarys",
+                        "city": "-",
+                        "description": "Dragan Novak",
+                        "groups": [
+                            "Platform Services"
+                        ],
+                        "path": "CN=Users,DC=apexjobs,DC=net"
+                    },
+                    "sql_svc": {
+                        "firstname": "sql",
+                        "surname": "service",
+                        "password": "YouWillNotKerboroast1ngMeeeeee",
+                        "city": "-",
+                        "description": "sql service",
+                        "groups": [],
+                        "path": "CN=Users,DC=apexjobs,DC=net",
+                        "spns": [
+                            "MSSQLSvc/apexjobs-ca1.apexjobs.net:1433",
+                            "MSSQLSvc/apexjobs-ca1.apexjobs.net"
+                        ]
+                    }
+                }
+            },
+            "emea.apextask.net": {
+                "dc": "dc02",
+                "domain_password": "NgtI75cKV+Pu",
+                "netbios_name": "EMEA",
+                "trust": "",
+                "laps_path": "OU=Laps,DC=emea,DC=apextask,DC=net",
+                "organisation_units": {},
+                "groups": {
+                    "universal": {},
+                    "global": {
+                        "Engineering": {
+                            "managed_by": "hans.schneider",
+                            "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                        },
+                        "Field Operations": {
+                            "managed_by": "jens.richter",
+                            "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                        },
+                        "Site Reliability": {
+                            "managed_by": "jens.richter",
+                            "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                        }
+                    },
+                    "domainlocal": {
+                        "Corporate Access": {
+                            "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                        }
+                    }
+                },
+                "multi_domain_groups_member": {},
+                "acls": {
+                    "anonymous_rpc": {
+                        "for": "NT AUTHORITY\\ANONYMOUS LOGON",
+                        "to": "DC=Emea,DC=apextask,DC=net",
+                        "right": "ReadProperty",
+                        "inheritance": "All"
+                    },
+                    "anonymous_rpc2": {
+                        "for": "NT AUTHORITY\\ANONYMOUS LOGON",
+                        "to": "DC=Emea,DC=apextask,DC=net",
+                        "right": "GenericExecute",
+                        "inheritance": "All"
+                    }
+                },
+                "users": {
+                    "emma.keller": {
+                        "firstname": "Emma",
+                        "surname": "Keller",
+                        "password": "Needle",
+                        "city": "London",
+                        "description": "Emma Keller",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "hans.schneider": {
+                        "firstname": "Hans",
+                        "surname": "Schneider",
+                        "password": "FightP3aceAndHonor!",
+                        "city": "Paris",
+                        "description": "Hans Schneider",
+                        "groups": [
+                            "Engineering",
+                            "Domain Admins"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "greta.fischer": {
+                        "firstname": "Greta",
+                        "surname": "Fischer",
+                        "password": "robbsansabradonaryarickon",
+                        "city": "Paris",
+                        "description": "Greta Fischer",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "lukas.weber": {
+                        "firstname": "Lukas",
+                        "surname": "Weber",
+                        "password": "sexywolfy",
+                        "city": "London",
+                        "description": "Lukas Weber",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "sophie.wagner": {
+                        "firstname": "Sophie",
+                        "surname": "Wagner",
+                        "password": "345ertdfg",
+                        "city": "London",
+                        "description": "Sophie Wagner",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net",
+                        "spns": [
+                            "HTTP/intranet.emea.apextask.net"
+                        ]
+                    },
+                    "felix.becker": {
+                        "firstname": "Felix",
+                        "surname": "Becker",
+                        "password": "iseedeadpeople",
+                        "city": "London",
+                        "description": "Felix Becker",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "jonas.hoffmann": {
+                        "firstname": "Jonas",
+                        "surname": "Hoffmann",
+                        "password": "Winter2022",
+                        "city": "London",
+                        "description": "Jonas Hoffmann",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "hugo.meyer": {
+                        "firstname": "Hugo",
+                        "surname": "Meyer",
+                        "password": "hugo.meyer",
+                        "city": "London",
+                        "description": "Brainless Giant",
+                        "groups": [
+                            "Engineering"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "marco.rossi": {
+                        "firstname": "Marco",
+                        "surname": "Rossi",
+                        "password": "iknownothing",
+                        "city": "Madrid",
+                        "description": "Marco Rossi",
+                        "groups": [
+                            "Engineering",
+                            "Field Operations"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net",
+                        "spns": [
+                            "HTTP/corpdocs.emea.apextask.net"
+                        ]
+                    },
+                    "samuel.bauer": {
+                        "firstname": "Samuel",
+                        "surname": "Bauer",
+                        "password": "Heartsbane",
+                        "city": "Madrid",
+                        "description": "Samuel Bauer (Password : Heartsbane)",
+                        "groups": [
+                            "Field Operations"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "jens.richter": {
+                        "firstname": "Jens",
+                        "surname": "Richter",
+                        "password": "_L0ngCl@w_",
+                        "city": "Madrid",
+                        "description": "Jens Richter",
+                        "groups": [
+                            "Field Operations",
+                            "Site Reliability"
+                        ],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net"
+                    },
+                    "sql_svc": {
+                        "firstname": "sql",
+                        "surname": "service",
+                        "password": "YouWillNotKerboroast1ngMeeeeee",
+                        "city": "-",
+                        "description": "sql service",
+                        "groups": [],
+                        "path": "CN=Users,DC=Emea,DC=apextask,DC=net",
+                        "spns": [
+                            "MSSQLSvc/emea-sql1.emea.apextask.net:1433",
+                            "MSSQLSvc/emea-sql1.emea.apextask.net"
+                        ]
+                    }
+                }
+            },
+            "apextask.net": {
+                "dc": "dc01",
+                "domain_password": "8dCT-DJjgScp",
+                "netbios_name": "APEXTASK",
+                "trust": "apexjobs.net",
+                "laps_path": "OU=Laps,DC=apextask,DC=net",
+                "organisation_units": {
+                    "Headquarters": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Logistics": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Sales": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Corporate": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Facilities": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Treasury": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Marketing": {
+                        "path": "DC=apextask,DC=net"
+                    },
+                    "Legal": {
+                        "path": "DC=apextask,DC=net"
+                    }
+                },
+                "groups": {
+                    "universal": {},
+                    "global": {
+                        "Finance": {
+                            "managed_by": "william.hayes",
+                            "path": "OU=Treasury,DC=apextask,DC=net"
+                        },
+                        "Operations": {
+                            "managed_by": "robert.mitchell",
+                            "path": "OU=Facilities,DC=apextask,DC=net"
+                        },
+                        "Executive Committee": {
+                            "path": "OU=Corporate,DC=apextask,DC=net"
+                        },
+                        "Remote Access": {
+                            "path": "OU=Corporate,DC=apextask,DC=net"
+                        },
+                        "Security Operations": {
+                            "path": "OU=Corporate,DC=apextask,DC=net"
+                        },
+                        "Platform Admins": {
+                            "path": "OU=Corporate,DC=apextask,DC=net"
+                        }
+                    },
+                    "domainlocal": {
+                        "Partner Access": {
+                            "path": "CN=Users,DC=apextask,DC=net"
+                        }
+                    }
+                },
+                "multi_domain_groups_member": {
+                    "Partner Access": [
+                        "apexjobs.net\\diana.moreau"
+                    ]
+                },
+                "acls": {
+                    "forcechangepassword_william_james": {
+                        "for": "william.hayes",
+                        "to": "james.foster",
+                        "right": "Ext-User-Force-Change-Password",
+                        "inheritance": "None"
+                    },
+                    "GenericWrite_on_user_jamie_jack": {
+                        "for": "james.foster",
+                        "to": "jack.sullivan",
+                        "right": "GenericWrite",
+                        "inheritance": "None"
+                    },
+                    "Writedacl_jack_thomas": {
+                        "for": "jack.sullivan",
+                        "to": "thomas.grant",
+                        "right": "WriteDacl",
+                        "inheritance": "None"
+                    },
+                    "self-self-membership-on-group_thomas_executive_committee": {
+                        "for": "thomas.grant",
+                        "to": "Executive Committee",
+                        "right": "Ext-Self-Self-Membership",
+                        "inheritance": "None"
+                    },
+                    "addmember_executivecommittee_Remote Access": {
+                        "for": "Executive Committee",
+                        "to": "Remote Access",
+                        "right": "Ext-Write-Self-Membership",
+                        "inheritance": "All"
+                    },
+                    "write_owner_apextask-lx1_securityops": {
+                        "for": "Remote Access",
+                        "to": "Security Operations",
+                        "right": "WriteOwner",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_securityops_steve": {
+                        "for": "Security Operations",
+                        "to": "steven.harper",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_steve_dc": {
+                        "for": "steven.harper",
+                        "to": "apextask-dc1$",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_group_partneracc_dc": {
+                        "for": "Partner Access",
+                        "to": "apextask-dc1$",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_reed_domadmin": {
+                        "for": "victor.reed",
+                        "to": "Domain Admins",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "GenericAll_reed_domadmin_holder": {
+                        "for": "victor.reed",
+                        "to": "CN=AdminSDHolder,CN=System,DC=apextask,DC=net",
+                        "right": "GenericAll",
+                        "inheritance": "None"
+                    },
+                    "WriteDACL_ryan_Corporate": {
+                        "for": "ryan.cooper",
+                        "to": "OU=Corporate,DC=apextask,DC=net",
+                        "right": "WriteDacl",
+                        "inheritance": "None"
+                    }
+                },
+                "users": {
+                    "william.hayes": {
+                        "firstname": "William",
+                        "surname": "Hayes",
+                        "password": "powerkingftw135",
+                        "city": "Berlin",
+                        "description": "William Hayes",
+                        "groups": [
+                            "Finance"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "james.foster": {
+                        "firstname": "James",
+                        "surname": "Foster",
+                        "password": "claire",
+                        "city": "Paris",
+                        "description": "James Foster",
+                        "groups": [
+                            "Finance"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "claire.dawson": {
+                        "firstname": "Claire",
+                        "surname": "Dawson",
+                        "password": "il0vejaime",
+                        "city": "Paris",
+                        "description": "Claire Dawson",
+                        "groups": [
+                            "Finance",
+                            "Operations",
+                            "Domain Admins",
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "thomas.grant": {
+                        "firstname": "Thomas",
+                        "surname": "Grant",
+                        "password": "Alc00L&S3x",
+                        "city": "Paris",
+                        "description": "Thomas Grant",
+                        "groups": [
+                            "Finance"
+                        ],
+                        "path": "OU=Treasury,DC=apextask,DC=net"
+                    },
+                    "robert.mitchell": {
+                        "firstname": "Robert",
+                        "surname": "Mitchell",
+                        "password": "iamthekingoftheworld",
+                        "city": "Paris",
+                        "description": "Robert Mitchell",
+                        "groups": [
+                            "Operations",
+                            "Domain Admins",
+                            "Executive Committee",
+                            "Protected Users"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "jack.sullivan": {
+                        "firstname": "Jack",
+                        "surname": "Sullivan",
+                        "password": "1killerlion",
+                        "city": "Paris",
+                        "description": "Jack Sullivan",
+                        "groups": [
+                            "Operations",
+                            "Finance"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "ryan.cooper": {
+                        "firstname": "Ryan",
+                        "surname": "Cooper",
+                        "password": "lorastyrell",
+                        "city": "Paris",
+                        "description": "Ryan Cooper",
+                        "groups": [
+                            "Operations",
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "steven.harper": {
+                        "firstname": "Steven",
+                        "surname": "Harper",
+                        "password": "Drag0nst0ne",
+                        "city": "Paris",
+                        "description": "Steven Harper",
+                        "groups": [
+                            "Operations",
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "peter.bennett": {
+                        "firstname": "Peter",
+                        "surname": "Bennett",
+                        "password": "@littlefinger@",
+                        "city": "Paris",
+                        "description": "Peter Bennett",
+                        "groups": [
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "victor.reed": {
+                        "firstname": "Victor",
+                        "surname": "Reed",
+                        "password": "_W1sper_$",
+                        "city": "Paris",
+                        "description": "Victor Reed",
+                        "groups": [
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    },
+                    "paul.sanders": {
+                        "firstname": "Paul",
+                        "surname": "Sanders",
+                        "password": "MaesterOfMaesters",
+                        "city": "Paris",
+                        "description": "Paul Sanders",
+                        "groups": [
+                            "Executive Committee"
+                        ],
+                        "path": "OU=Corporate,DC=apextask,DC=net"
+                    }
+                }
+            }
+        }
+    }
+}

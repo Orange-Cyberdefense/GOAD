@@ -1,0 +1,1 @@
+Get-ADUser -Identity "mia.andersson" | Set-ADAccountControl -DoesNotRequirePreAuth:$true

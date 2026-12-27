@@ -1,0 +1,1 @@
+Get-ADUser -Identity "sophie.wagner" | Set-ADAccountControl -TrustedForDelegation $true
