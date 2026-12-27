@@ -8,6 +8,7 @@ scan_leftovers find remaining old keys in file contents, names and binaries
 validate_json  check every .json file parses
 
 CLI: rename_lab.py --map MAP --src SRC --dst DST [--allow-file FILE] [--force]
+     rename_lab.py --map MAP --scan ROOT [--allow-file FILE]   (scan only, lists uninspected files)
 The map is a strict-schema JSON (or YAML with PyYAML) file; see load_map_full. Exit status is non-zero on leftover
 hits, invalid JSON in the output, or rename errors.
 """
@@ -159,9 +160,31 @@ _SAM_FIELDS = {"samaccountname", "username", "user_name", "sam", "login", "user"
 _NAME_FIELDS = {"description", "displayname", "display_name", "name", "fullname", "full_name", "cn"}
 
 
+_NAME_WORD = re.compile(r"^[A-Za-z][A-Za-z'-]*$")
+
+
+def _is_name_only(value: str, givens, surnames, sams) -> bool:
+    """True when value is just this person's name, possibly misspelled.
+
+    Accepts the bare given name / sAMAccountName, or two name-like words where
+    the first is a known given name or the second a known surname (so
+    "Darnerys Targaryen" and "Robert Lanister" count, "Brainless Giant" not).
+    """
+    v = value.strip().lower()
+    if v in givens or v in sams:
+        return True
+    words = v.split()
+    return (len(words) == 2 and all(_NAME_WORD.match(w) for w in words)
+            and (words[0] in givens or words[1] in surnames))
+
+
 def _rewrite_one_user(rec: dict, u: dict) -> dict:
     old_given = rec.get("firstname", u["old_given"])
     old_sn = rec.get("surname", u["old_surname"])
+    new_full = f"{u['new_given']} {u['new_surname']}"
+    givens = {x.lower() for x in (old_given, u["old_given"]) if isinstance(x, str) and x not in ("", "-")}
+    surnames = {x.lower() for x in (old_sn, u["old_surname"]) if isinstance(x, str) and x not in ("", "-")}
+    sams = {u["old"].lower()}
     pairs = []
     if isinstance(old_given, str) and isinstance(old_sn, str):
         pairs.append((f"{old_given} {old_sn}", f"{u['new_given']} {u['new_surname']}"))
@@ -180,8 +203,12 @@ def _rewrite_one_user(rec: dict, u: dict) -> dict:
         elif kl in _SAM_FIELDS and isinstance(v, str) and v.lower() == u["old"].lower():
             v = u["new"]
         elif kl in _NAME_FIELDS and isinstance(v, str):
-            for o, n in pairs:
-                v = re.sub(f"(?<![{_ALNUM}]){re.escape(o)}(?![{_ALNUM}])", lambda m, n=n: n, v)
+            if _is_name_only(v, givens, surnames, sams):
+                v = new_full
+            else:
+                for o, n in pairs:
+                    v = re.sub(f"(?<![{_ALNUM}]){re.escape(o)}(?![{_ALNUM}])", lambda m, n=n: n, v,
+                               flags=re.IGNORECASE)
         out[k] = v
     return out
 
@@ -340,15 +367,29 @@ def scan_leftovers(root: Path, old_keys: list[str], allow: list[str]) -> list[Hi
         data = p.read_bytes()
         text = _decode(data)
         if text is None:
-            m = rx.search(data.decode("latin-1"))
-            if m:
-                add(rel, 0, m, "<binary>")
+            # raw bytes as latin-1 (ASCII strings) and as UTF-16LE at both byte offsets
+            for view in (data.decode("latin-1"), data.decode("utf-16-le", "replace"),
+                         data[1:].decode("utf-16-le", "replace")):
+                m = rx.search(view)
+                if m:
+                    add(rel, 0, m, "<binary>")
+                    break
             continue
         for i, line in enumerate(text.splitlines(), 1):
             m = rx.search(line)
             if m:
                 add(rel, i, m, line)
     return hits
+
+
+def uninspected_files(root: Path) -> list[Path]:
+    """Files whose content cannot be read as text (binaries, images, archives).
+
+    scan_leftovers only searches their raw bytes for ASCII/UTF-16LE strings, so
+    compressed or encoded content is not really inspected; callers report them.
+    """
+    root = Path(root)
+    return [p.relative_to(root) for p in _iter_files(root) if _decode(p.read_bytes()) is None]
 
 
 def validate_json(root: Path) -> list[str]:
@@ -464,8 +505,10 @@ def load_allow(path: Path | None) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--map", required=True)
-    ap.add_argument("--src", required=True)
-    ap.add_argument("--dst", required=True)
+    ap.add_argument("--src")
+    ap.add_argument("--dst")
+    ap.add_argument("--scan", metavar="ROOT",
+                    help="scan-only mode: leftover scan + JSON check of ROOT, no copy (no --src/--dst)")
     ap.add_argument("--allow-file")
     ap.add_argument("--force", action="store_true",
                     help="write into a non-empty --dst (existing files are never deleted)")
@@ -477,6 +520,15 @@ def main(argv=None) -> int:
 
     full = load_map_full(Path(a.map))
     mapping = load_map(Path(a.map))
+    old_keys = [o for o, n in mapping if o != n]
+    allow = load_allow(a.allow_file) + full.get("allow_leftovers", [])
+    if a.scan:
+        if a.src or a.dst:
+            print("ERROR: --scan cannot be combined with --src/--dst")
+            return 2
+        return _scan_main(Path(a.scan), old_keys, allow)
+    if not (a.src and a.dst):
+        ap.error("--src and --dst are required (or use --scan ROOT)")
     dst_p = Path(a.dst)
     if dst_p.exists() and not dst_p.is_dir():
         print(f"ERROR: {dst_p} exists and is not a directory")
@@ -502,11 +554,31 @@ def main(argv=None) -> int:
     for e in jerrs:
         print(f"ERROR: {e}")
         rc = rc or 1
-    old_keys = [o for o, n in mapping if o != n]
-    hits = scan_leftovers(Path(a.dst), old_keys, load_allow(a.allow_file) + full.get("allow_leftovers", []))
+    hits = scan_leftovers(Path(a.dst), old_keys, allow)
     for h in hits:
         print(f"LEFTOVER {h.path.as_posix()}:{h.line_no}: [{h.key}] {h.line.strip()[:160]}")
         rc = rc or 1
+    print("OK" if rc == 0 else f"FAILED (exit {rc})")
+    return rc
+
+
+def _scan_main(root: Path, old_keys, allow) -> int:
+    if not root.is_dir():
+        print(f"ERROR: {root} is not a directory")
+        return 2
+    rc = 0
+    for e in validate_json(root):
+        print(f"ERROR: {e}")
+        rc = 1
+    hits = scan_leftovers(root, old_keys, allow)
+    for h in hits:
+        print(f"LEFTOVER {h.path.as_posix()}:{h.line_no}: [{h.key}] {h.line.strip()[:160]}")
+        rc = 1
+    skipped = uninspected_files(root)
+    print(f"scanned {root.as_posix()} for {len(old_keys)} old keys: {len(hits)} leftover hit(s)")
+    print(f"files not inspected as text ({len(skipped)}; raw bytes searched as ASCII/UTF-16LE only):")
+    for p in skipped:
+        print(f"  {p.as_posix()}")
     print("OK" if rc == 0 else f"FAILED (exit {rc})")
     return rc
 
