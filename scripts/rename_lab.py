@@ -412,11 +412,11 @@ def _validate_map(obj) -> dict:
                 if missing:
                     raise ValueError(f"{where}: missing {missing}")
             if sec == "users":
-                want = e["new_given"].lower() + e["new_surname"][0].lower()
+                want = e["new_given"].lower() + "." + e["new_surname"].lower()
                 if e["new"] != want:
                     raise ValueError(
-                        f"{where}: new sAMAccountName {e['new']!r} must be lowercase first name + "
-                        f"first letter of family name ({want!r})")
+                        f"{where}: new sAMAccountName {e['new']!r} must be lowercase "
+                        f"first.last of the new name ({want!r})")
             if not keep and not e.get("new"):
                 raise ValueError(f"{where}: missing 'new'")
             if not keep:
