@@ -15,6 +15,16 @@ class Config:
         if not os.path.isfile(GoadPath.get_config_file()):
             Log.info(f'goad config file not found, create file {GoadPath.get_config_file()}')
             self.create_config_file()
+        elif self._is_config_file_truncated():
+            Log.warning(f'goad config file is incomplete, recreate file {GoadPath.get_config_file()}')
+            self.create_config_file()
+
+    @staticmethod
+    def _is_config_file_truncated():
+        # a crash during the first run leaves a file without any value
+        config = configparser.ConfigParser()
+        config.read(GoadPath.get_config_file())
+        return not any(config[section] for section in config.sections())
 
     def get_config_parser(self):
         return self.config
