@@ -97,7 +97,8 @@ if ($null -eq $existing_obj) {
 
 # Now set the mayContain attributes, we do a last check on existing_obj in case we are in check mode
 if ($null -ne $may_contain -and $null -ne $existing_obj) {
-    foreach ($may_contain_entry in $may_contain) {
+    # list entries can be PSObject, which Set-ADObject rejects
+    foreach ($may_contain_entry in [string[]]$may_contain) {
         if (-not $existing_obj.mayContain.Contains($may_contain_entry)) {
             Set-ADObject -Identity $existing_obj.ObjectGuid -Add @{ mayContain = $may_contain_entry } @common_params > $null
             $result.changed = $true
