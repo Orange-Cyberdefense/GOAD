@@ -121,7 +121,14 @@
 
 === "Classic"
     
-    - To run the Goad installation/management script you will need : **Python version >=3.8** with venv module installed
+    - To run the Goad installation/management script you will need python with the venv module installed
+
+    | Python | Status | ansible-core |
+    |---|---|---|
+    | 3.12, 3.13 | **recommended** | 2.18 |
+    | 3.11 | supported | 2.18 |
+    | 3.14 | works, but not officially supported by this ansible version | 2.18 |
+    | 3.8 to 3.10 | old, please upgrade if you can | 2.12 |
     
     - Install the python3-venv corresponding to your python version 
     
@@ -132,7 +139,7 @@
     - Example:
     
     ```bash
-    sudo apt install python3.10-venv
+    sudo apt install python3.13-venv
     ```
 
     - Then you are ready to launch 
@@ -142,17 +149,17 @@
     ```
 
     - The script will :
-        - verify python version >=3.8
+        - choose the python version : `python3`, or a more recent one if `python3` is older than 3.11
         - create a venv in `~/.goad/.venv`
         - launch python requirements installation
         - launch ansible-galaxy collections requirements installation
         - start goad.py with the venv created
 
     !!! tip
-        if you got an error during requirements installation, look at the error and delete `~/.goad/.venv` before try again
+        if you got an error during requirements installation, look at the error and relaunch `./goad.sh`, the installation will restart
 
     !!! tip
-        if you need to force a python version change the variable `py=python3` to `py=python3.10` for example in the `goad.sh` script
+        to force a python version, delete `~/.goad/.venv` and run for example `GOAD_PYTHON=python3.13 ./goad.sh`
 
 === "With poetry"
 
