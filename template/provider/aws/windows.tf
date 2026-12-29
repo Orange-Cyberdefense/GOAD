@@ -8,7 +8,6 @@ variable "vm_config" {
     name               = string
     domain             = string
     windows_sku        = string
-    ami                = string
     instance_type      = string
     private_ip_address = string
     password           = string
@@ -19,6 +18,18 @@ variable "vm_config" {
   }
 }
 
+
+# aws removes old windows images regularly, so use the latest one of each version
+data "aws_ami" "windows" {
+  for_each    = toset([for vm in var.vm_config : vm.windows_sku])
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["Windows_Server-${split("-", each.value)[0]}-English-Full-Base-*"]
+  }
+}
 
 resource "aws_network_interface" "goad-vm-nic" {
   for_each = var.vm_config
@@ -33,7 +44,7 @@ resource "aws_network_interface" "goad-vm-nic" {
 resource "aws_instance" "goad-vm" {
   for_each = var.vm_config
 
-  ami                    = each.value.ami
+  ami                    = data.aws_ami.windows[each.value.windows_sku].id
   instance_type          = each.value.instance_type
 
   network_interface {
@@ -48,6 +59,11 @@ resource "aws_instance" "goad-vm" {
                            })
 
   key_name = "{{lab_identifier}}-windows-keypair"
+
+  # do not recreate existing vms when a new image is released
+  lifecycle {
+    ignore_changes = [ami]
+  }
 
   tags = {
     Name = "{{lab_name}}-${each.value.name}"
