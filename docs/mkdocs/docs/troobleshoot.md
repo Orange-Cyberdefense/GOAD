@@ -69,6 +69,14 @@ Message: Digest initialization failed: initialization error
 - solution : `gem install winrm-elevated`
 
 
+## vagrant plugin install - json version conflict
+
+- `vagrant plugin install` can fail on a json gem version conflict (seen on Arch Linux)
+- solution : disable the strict dependency check
+```
+VAGRANT_DISABLE_STRICT_DEPENDENCY_ENFORCEMENT=1 vagrant plugin install vagrant-reload vagrant-vmware-desktop winrm winrm-fs winrm-elevated
+```
+
 ## ansible persistent "unreachable error"
 
 - Unreachable means ansible can't contact the vms. 
