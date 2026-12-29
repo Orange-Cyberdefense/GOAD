@@ -110,13 +110,14 @@ the machine. Please wait for that Vagrant process to end and try
 again. Details about the machine are shown below:
 ```
 
-- solution : relaunch the provisioning on the broken computer : 
-- exemple :
+- this is a vagrant bug, goad avoids it on new instances
+- solution for an instance created before this fix : finish the setup of the broken vm, and then continue the install of the same instance
 ```
-cd ~/GOAD/ad/GOAD/providers/virtualbox
-vagrant reload GOAD-SRV03 --provisioning
+cd workspace/<instance_id>/provider
+vagrant reload --provision <vm_name>
+cd ../../..
+./goad.sh -t install -i <instance_id>
 ```
-- and than relaunch the install script
 
 ## The server has rejected the client credentials
 
