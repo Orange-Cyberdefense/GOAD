@@ -145,6 +145,7 @@ class LabInstance:
             extensions=lab_extensions_content,
             provider_name=self.provider_name,
             ip_range=self.ip_range,
+            instance_id=self.instance_id,
             use_provisioning_vm=use_provisioning_vm
         )
 
