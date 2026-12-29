@@ -33,8 +33,22 @@ find_python() {
   echo python3
 }
 
+# install the ansible collections and roles, from github if ansible galaxy is unavailable
+install_ansible_requirements() {
+  cd ansible || return 1
+  ansible-galaxy install -r "$1" && return
+  if [ "$1" = "requirements_311.yml" ]; then
+    echo "[!] Installation from ansible galaxy failed, try from github (this can take several minutes)"
+    ansible-galaxy collection install --no-deps -r requirements_github.yml \
+      && ansible-galaxy role install -r requirements_github.yml && return
+  fi
+  return 1
+}
+
 create_venv() {
   local py version requirement_file
+  # do not build the venv with its own python when goad.sh is launched from the activated venv
+  PATH="${PATH//"$venv/bin:"/}"
   py=$(find_python)
   version=$(python_version "$py")
   if [ -z "$version" ]; then
@@ -70,7 +84,7 @@ create_venv() {
   export SETUPTOOLS_USE_DISTUTILS=stdlib
   python -m pip install --upgrade pip || return 1
   python -m pip install -r "$requirement_file" || return 1
-  (cd ansible && ansible-galaxy install -r "$requirement_file") || return 1
+  (install_ansible_requirements "$requirement_file") || return 1
   rm -f "$incomplete"
 }
 
