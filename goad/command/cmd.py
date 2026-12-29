@@ -1,3 +1,4 @@
+import os
 import subprocess
 import psutil
 import sys
@@ -199,7 +200,13 @@ class Command:
             command += args
             Log.info('CWD: ' + Utils.get_relative_path(str(path)))
             Log.cmd(command)
-            result = subprocess.run(command, cwd=path, stderr=sys.stderr, stdout=sys.stdout, shell=True)
+            # ansible ignores ansible.cfg (and its roles_path) in world writable folders like /mnt/c on WSL
+            # unless the file is given explicitly
+            env = os.environ.copy()
+            ansible_cfg = os.path.join(path, 'ansible.cfg')
+            if os.path.isfile(ansible_cfg):
+                env.setdefault('ANSIBLE_CONFIG', os.path.abspath(ansible_cfg))
+            result = subprocess.run(command, cwd=path, stderr=sys.stderr, stdout=sys.stdout, shell=True, env=env)
         except subprocess.CalledProcessError as e:
             Log.error(f"An error occurred while running the command: {e}")
             return False
