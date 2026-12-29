@@ -59,6 +59,7 @@
                 "svcaccount" : "sccm-sql",
                 "sysadmins" : [
                     "SCCMLAB\\administrator",
+                    "SCCMLAB\\goadmin",
                     "SCCMLAB\\sccm-sql",
                     "SCCMLAB\\LocalAdmins",
                     "SCCMLAB\\MECM$"
