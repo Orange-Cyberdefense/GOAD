@@ -5,6 +5,7 @@ from goad.log import Log
 
 from proxmoxer import ProxmoxAPI
 import getpass
+import json
 from rich.table import Table
 from rich import print
 
@@ -119,12 +120,35 @@ class ProxmoxProvider(TerraformProvider):
                     table.add_row(str(vmid), vm_name, vm_hostname, self._color_vm_state(vm_status['status']), member['type'], ip_address)
             print(table)
 
+    def _get_instance_vm_ids(self):
+        """
+        :return: ids of the vms created by terraform for this instance (the pool can contain other vms)
+        """
+        state_file = os.path.join(self.path, 'terraform.tfstate')
+        try:
+            with open(state_file, 'r') as state:
+                resources = json.load(state).get('resources', [])
+        except (OSError, ValueError) as e:
+            Log.error(f'Cannot read terraform state : {e}')
+            return []
+        return [int(instance['attributes']['vm_id'])
+                for resource in resources
+                if resource.get('mode') == 'managed' and resource.get('type') == 'proxmox_virtual_environment_vm'
+                for instance in resource.get('instances', [])]
+
+    def _get_instance_members(self, proxmox):
+        vm_ids = self._get_instance_vm_ids()
+        if not vm_ids:
+            Log.error('No vm found for this instance')
+            return []
+        members = proxmox.pools(self.pm_pool).get()['members']
+        return [member for member in members if member.get('vmid') in vm_ids]
+
     def start(self):
         proxmox = self._get_proxmox()
         if proxmox is not None:
             try:
-                pool_members = proxmox.pools(self.pm_pool).get()
-                for member in pool_members['members']:
+                for member in self._get_instance_members(proxmox):
                     node = member['node']
                     vmid = member['vmid']
                     vm_type = member['type']
@@ -151,8 +175,7 @@ class ProxmoxProvider(TerraformProvider):
         proxmox = self._get_proxmox()
         if proxmox is not None:
             try:
-                pool_members = proxmox.pools(self.pm_pool).get()
-                for member in pool_members['members']:
+                for member in self._get_instance_members(proxmox):
                     node = member['node']
                     vmid = member['vmid']
                     vm_type = member['type']
