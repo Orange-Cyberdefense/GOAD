@@ -40,7 +40,7 @@ boxes.append(
       target.vm.provider "virtualbox" do |v|
         v.name = box[:name]
         {% if not use_provisioning_vm %}
-        v.customize ["modifyvm", :id, "--groups", "/GOAD"]
+        v.customize ["modifyvm", :id, "--groups", "/GOAD/{{instance_id}}"]
         {% endif %}
         v.memory = box[:mem]
         v.cpus = box[:cpus]
