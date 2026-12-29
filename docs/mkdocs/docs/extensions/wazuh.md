@@ -34,3 +34,12 @@ load <instance_id>
 ```
 install_extension wazuh
 ```
+
+## Access
+
+- Dashboard : `https://<ip_range>.51` (self-signed certificate)
+- User : `admin`
+- The password is generated during the installation. It is displayed at the end of the playbook and saved on the wazuh machine :
+```
+sudo grep -E 'User:|Password:' /opt/wazuh/wazuh-install-output.txt
+```
