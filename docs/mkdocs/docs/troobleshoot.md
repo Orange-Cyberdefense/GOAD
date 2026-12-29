@@ -332,6 +332,13 @@ No MSFT_NetAdapter objects found with property 'Name' equal to 'Ethernet2 '
 - connect to the vm and run ipconfig, verify the adapter name are the same as described in the inventory file.
 - if not change them to match the inventory name in the vm.
 
+## macOS - python crash "may have been in progress in another thread when fork() was called"
+
+- solution : before running goad
+```
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+```
+
 ## unreachable - proxmox, ansible
 ```
 fatal: [dc01]: UNREACHABLE! => {"changed": false, "msg": "ssl: HTTPSConnectionPool(host='192.168.10.40', port=5986): Max retries exceeded with url: /wsman
