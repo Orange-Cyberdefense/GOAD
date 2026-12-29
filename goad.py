@@ -345,7 +345,8 @@ class Goad(cmd.Cmd):
             print()
             if Utils.confirm('Create lab with theses settings ? (y/N)'):
                 Log.info('Create instance folder')
-                self.lab_manager.create_instance()
+                if not self.lab_manager.create_instance():
+                    return
                 Log.info('Launch providing')
                 self.do_provide()
                 if self.lab_manager.get_current_instance().get_status() == PROVIDED:
