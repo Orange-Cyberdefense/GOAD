@@ -5,5 +5,5 @@
   ami                = "ami-04c332520bd9cedb4"
   private_ip_address = "{{ip_range}}.50"
   password           = "654qsdIazajsQ*"
-  size               = "t2.medium"  # 2cpu / 4GB
+  instance_type      = "t2.medium"  # 2cpu / 4GB
 }
