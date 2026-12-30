@@ -1,0 +1,31 @@
+---
+# Same content as requirements.yml (ansible 2.12, python < 3.11), downloaded from github.
+# Used by the provisioning vm when ansible galaxy is unavailable.
+# chocolatey.chocolatey is not included : it can't be installed from github and goad does not use it.
+collections:
+  - name: https://github.com/ansible-collections/ansible.windows.git
+    type: git
+    version: 1.11.0
+  - name: https://github.com/ansible-collections/community.windows.git
+    type: git
+    version: 1.11.0
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 6.6.9
+  - name: https://github.com/ansible-collections/community.crypto.git
+    type: git
+    version: 2.15.1
+  - name: https://github.com/ansible-collections/community.mysql.git
+    type: git
+    version: 3.8.0
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 1.5.4
+  - name: https://github.com/scicore-unibas-ch/ansible-modules-guacamole.git
+    type: git
+    version: 0.0.23
+roles:
+  - name: geerlingguy.mysql
+    src: https://github.com/geerlingguy/ansible-role-mysql.git
+    scm: git
+    version: 4.3.5

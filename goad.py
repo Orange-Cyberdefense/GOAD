@@ -161,12 +161,19 @@ class Goad(cmd.Cmd):
             self.lab_manager.get_current_instance_provisioner().sync_source_jumpbox()
 
     def do_prepare_jumpbox(self, arg=''):
+        self._prepare_jumpbox()
+
+    def _prepare_jumpbox(self):
+        """
+        :return: False if the provisioning vm is not ready (other jumpboxes do not report their errors)
+        """
         if self.lab_manager.get_current_instance_provisioner().use_jumpbox:
             jumpbox_ip = self.lab_manager.get_current_instance_provider().get_jumpbox_ip(self.lab_manager.get_ip_range())
-            if jumpbox_ip is not None:
-                self.lab_manager.get_current_instance_provisioner().prepare_jumpbox(jumpbox_ip)
-            else:
+            if jumpbox_ip is None:
                 Log.error('cannot find jumpbox ip')
+            elif self.lab_manager.get_current_instance_provisioner().prepare_jumpbox(jumpbox_ip) is False:
+                return False
+        return True
 
     def do_config(self, arg):
         self.lab_manager.show_settings()
@@ -351,7 +358,9 @@ class Goad(cmd.Cmd):
                 self.do_provide()
                 if self.lab_manager.get_current_instance().get_status() == PROVIDED:
                     Log.info('Prepare jumpbox if needed')
-                    self.do_prepare_jumpbox()
+                    if not self._prepare_jumpbox():
+                        Log.error('Fix the error above and relaunch with prepare_jumpbox and provision_lab')
+                        return
                     Log.info('Launch provisioning')
                     provision_result = self.do_provision_lab()
                     if provision_result:
@@ -367,7 +376,9 @@ class Goad(cmd.Cmd):
         self.do_provide()
         if self.lab_manager.get_current_instance().get_status() == PROVIDED:
             Log.info('Prepare jumpbox if needed')
-            self.do_prepare_jumpbox()
+            if not self._prepare_jumpbox():
+                Log.error('Fix the error above and relaunch with prepare_jumpbox and provision_lab')
+                return
             Log.info('Launch provisioning')
             provision_result = self.do_provision_lab()
             if provision_result:

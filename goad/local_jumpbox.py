@@ -19,13 +19,15 @@ class LocalJumpBox(JumpBox):
         script_file = GoadPath.get_script_file(script_name)
         if not os.path.isfile(script_file):
             Log.error(f'script file: {script_file} not found !')
-            return None
+            return False
         self.command.scp(script_file, f'{self.username}@{self.ip}:~/setup.sh', self.ssh_key, self.instance_path)
+        requirements_file = GoadPath.get_provisioner_path() + 'requirements_github_py38.yml'
+        self.command.scp(requirements_file, f'{self.username}@{self.ip}:~/requirements_github.yml', self.ssh_key, self.instance_path)
         if Utils.is_windows():
             # if is windows convert line ending
             self.run_command("sudo apt update && sudo apt install -y dos2unix", '~')
             self.run_command("dos2unix setup.sh", '~')
-        self.run_command('bash setup.sh', '~')
+        return self.run_command('bash setup.sh', '~')
 
     def get_jumpbox_key(self, creation=False):
         if not creation:
