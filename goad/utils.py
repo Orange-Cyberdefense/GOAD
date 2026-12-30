@@ -4,6 +4,8 @@ import random
 import string
 import ipaddress
 import platform
+import time
+from datetime import timedelta
 
 # constants
 LAB = 'lab'
@@ -71,6 +73,14 @@ class SingletonMeta(type):
 
 
 class Utils:
+
+    @staticmethod
+    def elapsed_time(start):
+        """
+        :param start: start time given by time.time()
+        :return: duration since start (h:mm:ss)
+        """
+        return str(timedelta(seconds=int(time.time() - start)))
 
     @staticmethod
     def is_wsl():
