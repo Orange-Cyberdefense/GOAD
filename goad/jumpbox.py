@@ -1,7 +1,9 @@
+import tempfile
 from goad.command.cmd_factory import CommandFactory
 from goad.log import Log
 from goad.utils import *
 from goad.goadpath import GoadPath
+from goad.sources_archive import SourcesArchive
 
 
 class JumpBox:
@@ -51,21 +53,24 @@ class JumpBox:
 
     def sync_sources(self):
         """
-        rsync ansible folder to the jumpbox ip
-        :return:
+        copy the local sources and the instance files to the jumpbox
+        :return: True if the copy succeeds
         """
-        # # rsync -a --exclude-from='.gitignore' -e "ssh -o 'StrictHostKeyChecking no' -i $CURRENT_DIR/ad/$lab/providers/$provider/ssh_keys/ubuntu-jumpbox.pem" "$CURRENT_DIR/" goad@$public_ip:~/GOAD/
-        source = GoadPath.get_project_path()
-        if Utils.is_valid_ipv4(self.ip):
-            destination = f'{self.username}@{self.ip}:~/GOAD/'
-            self.command.rsync(source, destination, self.ssh_key)
-
-            # workspace
-            source = self.instance_path
-            destination = f'{self.username}@{self.ip}:~/GOAD/workspace/'
-            self.command.rsync(source, destination, self.ssh_key, False)
-        else:
+        if not Utils.is_valid_ipv4(self.ip):
             Log.error('Can not sync source jumpbox ip is invalid')
+            return False
+
+        archive_name = f'goad_sources_{self.instance_id}.tar.gz'
+        with tempfile.TemporaryDirectory() as tmp_folder:
+            archive_path = os.path.join(tmp_folder, archive_name)
+            Log.info('Create archive of the local sources')
+            SourcesArchive(self.instance_id, self.instance_path, self.lab_name).create(archive_path)
+            Log.info(f'Copy sources to {self.username}@{self.ip}:~/GOAD/')
+            scp_cmd = f'scp -o StrictHostKeyChecking=no -i {self.ssh_key} "{archive_path}" {self.username}@{self.ip}:{archive_name}'
+            if not self.command.run_command(scp_cmd, project_path):
+                Log.error('Error during the copy of the sources')
+                return False
+        return self.run_command(f'mkdir -p GOAD && tar -xzf {archive_name} -C GOAD && rm {archive_name}', '~')
 
     def run_command(self, command, path):
         ssh_cmd = f'ssh -t -o StrictHostKeyChecking=no -i {self.ssh_key} {self.username}@{self.ip} "cd {path} && {command}"'

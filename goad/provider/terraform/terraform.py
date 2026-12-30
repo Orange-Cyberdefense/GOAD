@@ -9,8 +9,7 @@ class TerraformProvider(Provider):
 
     def check(self):
         checks = [
-            self.command.check_terraform(),
-            self.command.check_rsync()
+            self.command.check_terraform()
         ]
         return all(checks)
 

@@ -1,3 +1,4 @@
+import os
 import subprocess
 import psutil
 import sys
@@ -36,6 +37,7 @@ class Command:
             else:
                 if not mandatory:
                     Log.warning(f'Missing vagrant plugin {plugin_name}')
+                    return True
                 else:
                     Log.error(f'Missing vagrant plugin {plugin_name}')
                     return False
@@ -66,9 +68,6 @@ class Command:
 
     def check_azure(self):
         return self.is_in_path('az')
-
-    def check_rsync(self):
-        return self.is_in_path('rsync')
 
     def check_ansible(self):
         if not Dependencies.provisioner_local_enabled and not Dependencies.provisioner_runner_enabled:
@@ -198,7 +197,13 @@ class Command:
             command += args
             Log.info('CWD: ' + Utils.get_relative_path(str(path)))
             Log.cmd(command)
-            result = subprocess.run(command, cwd=path, stderr=sys.stderr, stdout=sys.stdout, shell=True)
+            # ansible ignores ansible.cfg (and its roles_path) in world writable folders like /mnt/c on WSL
+            # unless the file is given explicitly
+            env = os.environ.copy()
+            ansible_cfg = os.path.join(path, 'ansible.cfg')
+            if os.path.isfile(ansible_cfg):
+                env.setdefault('ANSIBLE_CONFIG', os.path.abspath(ansible_cfg))
+            result = subprocess.run(command, cwd=path, stderr=sys.stderr, stdout=sys.stdout, shell=True, env=env)
         except subprocess.CalledProcessError as e:
             Log.error(f"An error occurred while running the command: {e}")
             return False
@@ -227,13 +232,3 @@ class Command:
         scp_command = f"scp -o StrictHostKeyChecking=no -i {ssh_key}"
         command = f'{scp_command} {source} {destination}'
         self.run_shell(command, path)
-
-    def rsync(self, source, destination, ssh_key, exclude=True):
-        # rsync = f'rsync -a --exclude-from='.gitignore' -e "ssh -o 'StrictHostKeyChecking no' -i $CURRENT_DIR/ad/$lab/providers/$provider/ssh_keys/ubuntu-jumpbox.pem" "$CURRENT_DIR/" goad@$public_ip:~/GOAD/'
-        Log.info(f'Launch Rsync {source} -> {destination}')
-        ssh_command = f"ssh -o StrictHostKeyChecking=no -i {ssh_key}"
-        exclude_from = ''
-        if exclude:
-            exclude_from = '--exclude-from=".gitignore"'
-        command = f'rsync -a {exclude_from} -e "{ssh_command}" {source} {destination}'
-        self.run_shell(command, source)

@@ -1,3 +1,5 @@
+require File.expand_path("../../../vagrant/machine_state_lock.rb", __dir__)
+
 Vagrant.configure("2") do |config|
 
 # Uncomment this depending on the provider you want to use
@@ -40,7 +42,7 @@ boxes.append(
       target.vm.provider "virtualbox" do |v|
         v.name = box[:name]
         {% if not use_provisioning_vm %}
-        v.customize ["modifyvm", :id, "--groups", "/GOAD"]
+        v.customize ["modifyvm", :id, "--groups", "/GOAD/{{instance_id}}"]
         {% endif %}
         v.memory = box[:mem]
         v.cpus = box[:cpus]

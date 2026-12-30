@@ -69,6 +69,14 @@ Message: Digest initialization failed: initialization error
 - solution : `gem install winrm-elevated`
 
 
+## vagrant plugin install - json version conflict
+
+- `vagrant plugin install` can fail on a json gem version conflict (seen on Arch Linux)
+- solution : disable the strict dependency check
+```
+VAGRANT_DISABLE_STRICT_DEPENDENCY_ENFORCEMENT=1 vagrant plugin install vagrant-reload vagrant-vmware-desktop winrm winrm-fs winrm-elevated
+```
+
 ## ansible persistent "unreachable error"
 
 - Unreachable means ansible can't contact the vms. 
@@ -102,13 +110,14 @@ the machine. Please wait for that Vagrant process to end and try
 again. Details about the machine are shown below:
 ```
 
-- solution : relaunch the provisioning on the broken computer : 
-- exemple :
+- this is a vagrant bug, goad avoids it on new instances
+- solution for an instance created before this fix : finish the setup of the broken vm, and then continue the install of the same instance
 ```
-cd ~/GOAD/ad/GOAD/providers/virtualbox
-vagrant reload GOAD-SRV03 --provisioning
+cd workspace/<instance_id>/provider
+vagrant reload --provision <vm_name>
+cd ../../..
+./goad.sh -t install -i <instance_id>
 ```
-- and than relaunch the install script
 
 ## The server has rejected the client credentials
 
@@ -331,6 +340,13 @@ No MSFT_NetAdapter objects found with property 'Name' equal to 'Ethernet2 '
 
 - connect to the vm and run ipconfig, verify the adapter name are the same as described in the inventory file.
 - if not change them to match the inventory name in the vm.
+
+## macOS - python crash "may have been in progress in another thread when fork() was called"
+
+- solution : before running goad
+```
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+```
 
 ## unreachable - proxmox, ansible
 ```

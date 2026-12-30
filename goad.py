@@ -136,7 +136,7 @@ class Goad(cmd.Cmd):
             start = time.time()
             # run playbook
             self.lab_manager.get_current_instance_provisioner().run(arg)
-            time_provision = time.ctime(time.time() - start)[11:19]
+            time_provision = Utils.elapsed_time(start)
             Log.info(f'Provisioned with {arg} in {time_provision}')
 
     def do_provision_lab(self, arg=''):
@@ -144,7 +144,7 @@ class Goad(cmd.Cmd):
         provision_result = self.lab_manager.get_current_instance_provisioner().run()
         if provision_result:
             self.lab_manager.get_current_instance().set_status(READY)
-            time_provision = time.ctime(time.time() - start)[11:19]
+            time_provision = Utils.elapsed_time(start)
             Log.info(f'Lab successfully provisioned in {time_provision}')
         return provision_result
 
@@ -153,7 +153,7 @@ class Goad(cmd.Cmd):
         provision_result = self.lab_manager.get_current_instance_provisioner().run_from(arg)
         if provision_result:
             self.lab_manager.get_current_instance().set_status(READY)
-            time_provision = time.ctime(time.time() - start)[11:19]
+            time_provision = Utils.elapsed_time(start)
             Log.info(f'Provisioned from {arg} in {time_provision}')
 
     def do_sync_source_jumpbox(self, arg=''):
@@ -161,12 +161,19 @@ class Goad(cmd.Cmd):
             self.lab_manager.get_current_instance_provisioner().sync_source_jumpbox()
 
     def do_prepare_jumpbox(self, arg=''):
+        self._prepare_jumpbox()
+
+    def _prepare_jumpbox(self):
+        """
+        :return: False if the provisioning vm is not ready (other jumpboxes do not report their errors)
+        """
         if self.lab_manager.get_current_instance_provisioner().use_jumpbox:
             jumpbox_ip = self.lab_manager.get_current_instance_provider().get_jumpbox_ip(self.lab_manager.get_ip_range())
-            if jumpbox_ip is not None:
-                self.lab_manager.get_current_instance_provisioner().prepare_jumpbox(jumpbox_ip)
-            else:
+            if jumpbox_ip is None:
                 Log.error('cannot find jumpbox ip')
+            elif self.lab_manager.get_current_instance_provisioner().prepare_jumpbox(jumpbox_ip) is False:
+                return False
+        return True
 
     def do_config(self, arg):
         self.lab_manager.show_settings()
@@ -322,7 +329,7 @@ class Goad(cmd.Cmd):
                 extension = self.lab_manager.get_current_instance_lab().get_extension(extension_name)
                 provision_result = self.lab_manager.get_current_instance_provisioner().run_extension(extension, current_instance_extensions_name)
                 if provision_result:
-                    time_provision = time.ctime(time.time() - start)[11:19]
+                    time_provision = Utils.elapsed_time(start)
                     Log.info(f'Provision extension done in {time_provision}')
             else:
                 Log.error(f'extension {extension_name} not enabled in instance abort')
@@ -345,12 +352,15 @@ class Goad(cmd.Cmd):
             print()
             if Utils.confirm('Create lab with theses settings ? (y/N)'):
                 Log.info('Create instance folder')
-                self.lab_manager.create_instance()
+                if not self.lab_manager.create_instance():
+                    return
                 Log.info('Launch providing')
                 self.do_provide()
                 if self.lab_manager.get_current_instance().get_status() == PROVIDED:
                     Log.info('Prepare jumpbox if needed')
-                    self.do_prepare_jumpbox()
+                    if not self._prepare_jumpbox():
+                        Log.error('Fix the error above and relaunch with prepare_jumpbox and provision_lab')
+                        return
                     Log.info('Launch provisioning')
                     provision_result = self.do_provision_lab()
                     if provision_result:
@@ -366,7 +376,9 @@ class Goad(cmd.Cmd):
         self.do_provide()
         if self.lab_manager.get_current_instance().get_status() == PROVIDED:
             Log.info('Prepare jumpbox if needed')
-            self.do_prepare_jumpbox()
+            if not self._prepare_jumpbox():
+                Log.error('Fix the error above and relaunch with prepare_jumpbox and provision_lab')
+                return
             Log.info('Launch provisioning')
             provision_result = self.do_provision_lab()
             if provision_result:
@@ -434,7 +446,7 @@ class Goad(cmd.Cmd):
         start = time.time()
         provision_result = self.lab_manager.get_current_instance_provisioner().run_disable_vagrant(disable_vagrant=True)
         if provision_result:
-            time_provision = time.ctime(time.time() - start)[11:19]
+            time_provision = Utils.elapsed_time(start)
             Log.info(f'Disable vagrant done in {time_provision}')
             Log.info(f'Please restart the lab to avoid administrator NT hash in lsass')
 
@@ -442,7 +454,7 @@ class Goad(cmd.Cmd):
         start = time.time()
         provision_result = self.lab_manager.get_current_instance_provisioner().run_disable_vagrant(disable_vagrant=False)
         if provision_result:
-            time_provision = time.ctime(time.time() - start)[11:19]
+            time_provision = Utils.elapsed_time(start)
             Log.info(f'Enable vagrant done in {time_provision}')
 
     # alias to list
@@ -465,7 +477,7 @@ def parse_args():
     parser.add_argument("-m", "--method", help="deploy method to use (default: local)", default='local', required=False)
     parser.add_argument("-i", "--instance", help="use a specific instance (use default if not selected)", required=False)
     parser.add_argument("-e", "--extensions", help="extensions to use", action='append', required=False)
-    parser.add_argument("-a", "--ansible_only", help="run only provisioning (ansible) on instance (-i) (for task install only)", required=False)
+    parser.add_argument("-a", "--ansible_only", help="run only provisioning (ansible) on instance (-i) (for task install only)", action='store_true')
     parser.add_argument("-r", "--run_playbook", help="run only one ansible playbook on instance (-i) (for task install only)", required=False)
     parser.add_argument("-d", "--disable_dependencies", help="disable_dependencies", action='append', required=False)
     args = parser.parse_args()
@@ -491,7 +503,7 @@ if __name__ == '__main__':
         if args.instance is not None:
             goad.do_load(args.instance)
 
-        if args.run_playbook is not None or args.ansible_only is not None:
+        if args.run_playbook is not None or args.ansible_only:
             if args.instance is None:
                 Log.error('Instance must be selected (-i) to use --run_playbook (-r) or --ansible_only (-a)')
                 sys.exit(1)

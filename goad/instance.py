@@ -145,6 +145,7 @@ class LabInstance:
             extensions=lab_extensions_content,
             provider_name=self.provider_name,
             ip_range=self.ip_range,
+            instance_id=self.instance_id,
             use_provisioning_vm=use_provisioning_vm
         )
 
@@ -363,9 +364,10 @@ class LabInstance:
         # create instance dir
         if not instance_exist:
             try:
-                os.mkdir(self.instance_path, 0o755)
-            except Exception as e:
-                Log.error('Instance dir creation error')
+                # also creates the workspace folder if it is missing
+                os.makedirs(self.instance_path, 0o755)
+            except OSError as e:
+                Log.error(f'Instance dir creation error : {e}')
                 return False
 
         try:

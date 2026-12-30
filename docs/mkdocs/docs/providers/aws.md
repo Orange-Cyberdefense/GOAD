@@ -124,7 +124,7 @@ GOAD/aws/remote/192.168.56.X > install
 - This folder will contain the terraform scripts and some of the ansible inventories
 - Goad will create the cloud infrastructure with terraform.
 - The lab is created (not provisioned yet) and a "jumpbox" vm is also created
-- Next the needed sources will be pushed to the jumpbox using `ssh` and `rsync`
+- Next the needed sources will be pushed to the jumpbox using `ssh` and `scp`
 - The jumpbox ssh_key is stored on `goad/workspaces/<instance_folder>/ssh_keys`
 - The jumpbox is prepared to run ansible
 - The provisioning is launch with ssh remotely on the jumpbox

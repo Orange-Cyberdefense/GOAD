@@ -18,6 +18,7 @@
 - Install Ludus : [https://docs.ludus.cloud/docs/quick-start/install-ludus/](https://docs.ludus.cloud/docs/quick-start/install-ludus/)
 
 - Be sure to create an **admin** user and keep his api key
+- The router uses the template `debian-12-x64-server-template`, be sure it is built (`ludus templates list`)
 - Once your installation is complete on ludus server (debian 12) and your user is created do :
 
 ```bash

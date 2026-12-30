@@ -57,15 +57,19 @@
     src: files/sql_conf.ini.{{sql_version}}.j2
     dest: c:\setup\mssql\sql_conf.ini
 
+- name: Set installer path
+  set_fact:
+    installer_path: "{{ 'c:\\setup\\mssql\\sql_2022.iso' if sql_version == 'MSSQL_2022' else 'c:\\setup\\mssql\\sql_installer.exe' }}"
+
 - name: check downloaded file exists
   win_stat:
-    path: c:\setup\mssql\sql_installer.exe
+    path: "{{ installer_path }}"
   register: installer_file
 
 - name: get the installer
   win_get_url:
       url: "{{download_url}}"
-      dest: 'c:\setup\mssql\sql_installer.exe'
+      dest: "{{ installer_path }}"
   when: not installer_file.stat.exists
 
 - name: Add service account to Log on as a service
@@ -110,8 +114,48 @@
   until: "mssqlinstall is not failed"
   retries: 3
   delay: 120
-  when: mssql_install_already_done.state is not defined or mssql_install_already_done.name is not defined
+  when:
+    - sql_version != "MSSQL_2022"
+    - mssql_install_already_done.state is not defined or mssql_install_already_done.name is not defined
 #  when: not mssql_install_already_done.stat.exists
+
+- name: Install the database (SQL Server 2022, full media)
+  when:
+    - sql_version == "MSSQL_2022"
+    - mssql_install_already_done.state is not defined or mssql_install_already_done.name is not defined
+  block:
+    - name: Mount the SQL Server 2022 media
+      community.windows.win_disk_image:
+        image_path: "{{ installer_path }}"
+        state: present
+      register: mssql_media
+
+    - name: Install SQL Server 2022
+      win_command: '{{ mssql_media.mount_paths[0] }}setup.exe /ConfigurationFile=c:\setup\mssql\sql_conf.ini /IACCEPTSQLSERVERLICENSETERMS /QUIET'
+      args:
+        chdir: c:\setup
+      vars:
+        ansible_become: yes
+        ansible_become_method: runas
+        ansible_become_user: "{{domain_admin}}"
+        ansible_become_password: "{{domain_admin_password}}"
+        ansible_become_flags: logon_type=new_credentials logon_flags=netcredentials_only
+      register: mssqlinstall_2022
+      # 3010 : success, reboot required
+      failed_when: mssqlinstall_2022.rc | default(1) not in [0, 3010]
+      until: "mssqlinstall_2022 is not failed"
+      retries: 3
+      delay: 120
+
+    - name: Reboot if SQL Server 2022 setup needs it
+      win_reboot:
+        reboot_timeout: 900
+      when: mssqlinstall_2022.rc == 3010
+
+    - name: Unmount the SQL Server 2022 media
+      community.windows.win_disk_image:
+        image_path: "{{ installer_path }}"
+        state: absent
 
 # sql server 2022
 - name: Add or update registry for ip port
