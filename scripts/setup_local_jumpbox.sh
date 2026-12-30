@@ -19,17 +19,8 @@ retry() {
 retry sudo apt-get update
 retry sudo NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive apt-get install -y git python3-venv python3-pip sshpass
 
-# git clone goad
+# the sources are copied by goad before this script
 GOAD_REPO=/home/vagrant/GOAD
-clone_goad() {
-    rm -rf "$GOAD_REPO"
-    git clone https://github.com/Orange-Cyberdefense/GOAD.git "$GOAD_REPO"
-}
-if [ ! -d "$GOAD_REPO/.git" ]; then
-    retry clone_goad
-else
-    retry git -C "$GOAD_REPO" pull
-fi
 
 # Install ansible and pywinrm
 retry python3 -m pip install --upgrade pip
@@ -40,8 +31,8 @@ GALAXY=/home/vagrant/.local/bin/ansible-galaxy
 cd "$GOAD_REPO/ansible"
 if ! $GALAXY install -r requirements.yml; then
     echo "[!] Installation from ansible galaxy failed, try from github (this can take several minutes)"
-    retry $GALAXY collection install --no-deps -r /home/vagrant/requirements_github.yml
-    retry $GALAXY role install -r /home/vagrant/requirements_github.yml
+    retry $GALAXY collection install --no-deps -r requirements_github_py38.yml
+    retry $GALAXY role install -r requirements_github_py38.yml
 fi
 
 # set color

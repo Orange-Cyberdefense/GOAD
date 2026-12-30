@@ -15,7 +15,8 @@ class RemoteAnsibleProvisioner(Ansible):
     def prepare_jumpbox(self, jumpbox_ip):
         if self.jumpbox is not None:
             self.jumpbox.ip = jumpbox_ip
-            self.jumpbox.sync_sources()
+            if not self.jumpbox.sync_sources():
+                return False
             self.jumpbox.provision()
         else:
             Log.error('no jumpbox for provisioner')

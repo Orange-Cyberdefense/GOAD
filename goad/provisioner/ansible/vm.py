@@ -17,11 +17,10 @@ class VmAnsibleProvisioner(Ansible):
             self.jumpbox.ip = jumpbox_ip
             self.jumpbox.ssh_key = self.jumpbox.get_jumpbox_key()
             if self.jumpbox.ssh_key is not None:
-                if not self.jumpbox.provision():
-                    Log.error('Error during the provisioning vm setup')
-                    return False
-                self.jumpbox.sync_sources()
-                return True
+                if self.jumpbox.sync_sources() and self.jumpbox.provision():
+                    return True
+                Log.error('Error during the provisioning vm setup')
+                return False
             else:
                 Log.error("The ssh key for the provider can't be found, error.")
         else:
