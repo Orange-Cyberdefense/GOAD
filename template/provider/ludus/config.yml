@@ -1,2 +1,11 @@
 {{lab}}
 {{extensions}}
+
+{% raw %}# debian 11 packages are no longer available, so the default ludus router fails to deploy
+# vm_name is the default name used by ludus : a new name would create a second router in existing labs
+router:
+  vm_name: "{{ range_id }}-router-debian11-x64"
+  hostname: "{{ range_id }}-router"
+  template: debian-12-x64-server-template
+  ram_gb: 2
+  cpus: 2{% endraw %}
